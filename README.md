@@ -37,6 +37,8 @@ python3 examples/pawn-bench/fixtures/test_checkers.py
 | Project | What it is | Evidence |
 |---|---|---|
 | [pawn-bench](case-studies/pawn-bench.md) | A local harness that grades coding and art agents on frozen Nextimus tasks. | Verified in this repo (harness, prompts, cleaned results, and selected previews) |
+| [adaptive-inference](case-studies/adaptive-inference.md) | A local, standard-library Python system that runs coding tasks across local models and grades them with hidden checks, now pointed at small-business work: it finds overdue invoices, drafts reminders for a person to approve, reads photographed paperwork, and sorts customer replies. Tested on synthetic companies only; it never sends anything. | Private, described. Prototype. Numbers quoted from its status file, not re-run. |
+| [print-portal](case-studies/print-portal.md) | A private web service that sends an idea, photo, or 3D file to a home 3D printer, in up to four colours: a local vision model writes the CAD, the portal checks it, and a person must approve and confirm the plate is clear before anything prints. | Private, described. Prototype. Numbers quoted from its notes, not re-run. |
 | [Nextimus](case-studies/nextimus.md) | A Godot 4.7.2 LAN graybox — a playable prototype with placeholder visuals — for a persistent, online Good-vs-Evil game. Spiritual successor to Xenimus, not a clone, and not a shipped MMO. | Private, described |
 | [paper-trading-runner](case-studies/paper-trading-runner.md) | A Node 24 paper-trading runner with live-key refusal. Paper only; real-money trading is not built. | Private, described |
 | [D20 Forge](case-studies/d20-forge.md) | A mobile d20 app (in-app name: Realms of Valor), built with Vibecode / Expo. Prototype (v0). | Private source, described. In-app screenshots verified in this repo. |
@@ -54,7 +56,7 @@ The [evidence index](EVIDENCE.md) lists the main public claims with a source, a 
 
 ## What's in this repository
 
-- [case-studies/](case-studies/) — four write-ups. Each opens with the same short header (problem, role, tools, outcome, evidence, limitations).
+- [case-studies/](case-studies/) — six write-ups. Each opens with the same short header (problem, role, tools, outcome, evidence, limitations).
 - [architecture/](architecture/) — how the Nextimus agent pipeline and the pawn-bench harness are put together, including diagrams that match that behavior.
 - [examples/pawn-bench/](examples/pawn-bench/) — sanitized task prompts, harness scripts, and checkers, a [cleaned results summary](examples/pawn-bench/RESULTS-SUMMARY.md), an honest [reproduction guide](examples/pawn-bench/REPRODUCING.md), and a [synthetic checker fixture](examples/pawn-bench/fixtures/).
 - [examples/camera-spec.md](examples/camera-spec.md) — the numeric camera call I wrote for Nextimus.
