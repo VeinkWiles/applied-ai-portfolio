@@ -1,6 +1,6 @@
 # Paper-trading safety rails (described)
 
-**Evidence:** Private, described. Taken from a review of the private `paper-trading-runner` repo on 18 Nov 2026, America/Chicago, including `src/config.js` and the "going live" commit. This is not a source listing, and it is not a promise that a later private revision is identical.
+This is described from a review of the private `paper-trading-runner` repo on November 18, 2026, including `src/config.js` and the "going live" commit. It isn't a source listing, and a later private revision may differ.
 
 What the reviewed code and commits established:
 

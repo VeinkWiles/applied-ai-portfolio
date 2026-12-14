@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Overdue invoices: a recorded demo</title>
+<style>
+:root{--ground:#e9eef0;--sheet:#fff;--ink:#14262e;--soft:#4c616b;--rule:#c9d5d9;--wash:#f3f6f7;--blue:#1a4fa3;--on-blue:#fff;--red:#ad2219;--green:#17693f;--amber:#7d5200}
+@media (prefers-color-scheme:dark){:root{--ground:#0e181d;--sheet:#17252c;--ink:#e5edf0;--soft:#9db1ba;--rule:#30434c;--wash:#1e2f37;--blue:#8db8ff;--on-blue:#0d1a2b;--red:#ff9a8f;--green:#7fd6a5;--amber:#efc06a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:20px 20px 40px}
+.label{margin:0;font-size:14px;color:var(--soft)}
+.label b{color:var(--ink)}
+nav{display:flex;gap:4px;overflow-x:auto;margin:16px 0 0;scrollbar-width:none}
+nav button{flex:1 0 auto;font:inherit;font-size:14px;color:var(--soft);background:none;border:0;border-bottom:3px solid var(--rule);padding:8px 8px 7px;cursor:pointer;text-align:left}
+nav button[aria-current]{color:var(--ink);font-weight:600;border-color:var(--blue)}
+main{background:var(--sheet);border:1px solid var(--rule);border-top:0;padding:28px 28px 32px}
+h1{font-size:30px;line-height:1.2;margin:0 0 10px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+h1:focus{outline:none}
+h2{font-size:17px;margin:30px 0 8px;font-weight:600}
+p{margin:0 0 12px;max-width:66ch}
+.scroll{overflow-x:auto;max-height:340px;overflow-y:auto;border:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{position:sticky;top:0;background:var(--wash);font-weight:600}
+.num{text-align:right}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 10px}
+.btn{font:inherit;font-size:15px;border:1px solid var(--blue);color:var(--blue);background:none;border-radius:4px;padding:7px 14px;cursor:pointer}
+.btn.main,.btn[aria-pressed=true]{background:var(--blue);color:var(--on-blue)}
+.btn[disabled]{opacity:.35;cursor:default}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{border-top:1px solid var(--rule);padding:14px 0;display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:start}
+.row:last-child{border-bottom:1px solid var(--rule)}
+.row>.wide{grid-column:1/-1}
+.who{font-weight:600}
+.amt{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.sub{color:var(--soft);font-size:14px}
+.why{color:var(--soft);font-size:15px;margin:2px 0 0;max-width:none}
+.why::first-letter{text-transform:uppercase}
+.warn .why{color:var(--amber)}
+.reply pre{margin-bottom:12px}
+pre{font:inherit;font-size:15px;white-space:pre-wrap;margin:10px 0 4px;background:var(--wash);padding:16px 18px;overflow-wrap:anywhere}
+summary{cursor:pointer;color:var(--blue)}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;min-height:40px}
+.stamp{display:inline-block;border:2px solid;border-radius:4px;padding:2px 10px;font-weight:700;transform:rotate(-2deg);margin:2px 6px 2px 2px}
+.ok{color:var(--green)}.no{color:var(--red)}.hold{color:var(--amber)}
+.event{border:1px solid var(--rule);background:var(--wash);padding:14px 16px;margin:18px 0}
+.event p{margin:0 0 4px}
+code{font:14px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.reply{border-top:1px solid var(--rule);padding:18px 0}
+.reply dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:12px 0 0}
+dt{color:var(--soft)}dd{margin:0}
+.result td{white-space:normal;vertical-align:top}
+.go{display:flex;justify-content:space-between;gap:12px;margin-top:28px}
+@media (max-width:640px){.wrap{padding:14px 0 28px}.label,nav{margin-left:14px;margin-right:14px}main{padding:22px 16px 26px;border-left:0;border-right:0}h1{font-size:25px}.reply dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}}
+@media print{nav,.go{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="label"><b>Recorded demo.</b> The shop, its customers and their messages are made up. The results are saved from a real run of the program, and the buttons only show those saved results. Nothing is ever sent.</p>
+<nav aria-label="Steps"></nav>
+<main><noscript><p>This demo needs JavaScript to step through the recording.</p></noscript></main>
+</div>
+<script>
+const D = {
+ "company": "Paperkite Signs",
+ "owner": "Dana",
+ "day1": "November 30, 2026",
+ "day2": "December 11, 2026",
+ "owner_day": "December 2, 2026",
+ "books": {
+  "invoices": {
+   "head": [
+    "Invoice #",
+    "Invoice Date",
+    "Due Date",
+    "Account",
+    "Customer",
+    "Total"
+   ],
+   "rows": [
+    [
+     "4100",
+     "2026-08-03",
+     "2026-09-02",
+     "C-08",
+     "Copperkettle Diner",
+     "175.00"
+    ],
+    [
+     "4101",
+     "2026-09-14",
+     "2026-10-14",
+     "C-04",
+     "Otter Creek Youth Soccer",
+     "310.00"
+    ],
+    [
+     "4102",
+     "2026-08-20",
+     "2026-09-19",
+     "C-06",
+     "Spoke & Thistle Bikes",
+     "1260.00"
+    ],
+    [
+     "4103",
+     "2026-09-08",
+     "2026-10-08",
+     "C-02",
+     "Crumb & Ladder Bakery",
+     "188.50"
+    ],
+    [
+     "4104",
+     "2026-09-15",
+     "2026-10-15",
+     "C-01",
+     "Bluefinch Cafe",
+     "240.00"
+    ],
+    [
+     "4105",
+     "2026-09-22",
+     "2026-10-22",
+     "C-10",
+     "Hazel & Rook Books",
+     "415.00"
+    ],
+    [
+     "4106",
+     "2026-09-24",
+     "2026-10-24",
+     "C-08",
+     "Copperkettle Diner",
+     "96.00"
+    ],
+    [
+     "4107",
+     "2026-09-25",
+     "2026-10-25",
+     "C-02",
+     "Crumb & Ladder Bakery",
+     "642.00"
+    ],
+    [
+     "4108",
+     "2026-10-05",
+     "2026-11-04",
+     "C-05",
+     "Lanternfish Realty",
+     "1850.00"
+    ],
+    [
+     "4109",
+     "2026-10-06",
+     "2026-11-05",
+     "C-03",
+     "Tidewheel Dental",
+     "728.40"
+    ],
+    [
+     "4110",
+     "2026-10-08",
+     "2026-11-07",
+     "C-09",
+     "Pebblewick Vet Clinic",
+     "364.75"
+    ],
+    [
+     "4111",
+     "2026-10-09",
+     "2026-11-08",
+     "C-10",
+     "Hazel & Rook Books",
+     "129.00"
+    ],
+    [
+     "4112",
+     "2026-10-12",
+     "2026-11-11",
+     "C-01",
+     "Bluefinch Cafe",
+     "465.00"
+    ],
+    [
+     "4113",
+     "2026-10-14",
+     "2026-11-13",
+     "C-04",
+     "Otter Creek Youth Soccer",
+     "287.50"
+    ],
+    [
+     "4114",
+     "2026-10-21",
+     "2026-11-20",
+     "C-01",
+     "Bluefinch Cafe",
+     "118.25"
+    ],
+    [
+     "4115",
+     "2026-10-26",
+     "2026-11-25",
+     "C-08",
+     "Copperkettle Diner",
+     "212.00"
+    ],
+    [
+     "4116",
+     "2026-10-30",
+     "2026-11-29",
+     "C-07",
+     "Marrow Lane Florist",
+     "158.00"
+    ],
+    [
+     "4117",
+     "2026-11-16",
+     "2026-12-16",
+     "C-03",
+     "Tidewheel Dental",
+     "300.00"
+    ],
+    [
+     "4118",
+     "2026-11-20",
+     "2026-12-20",
+     "C-02",
+     "Crumb & Ladder Bakery",
+     "188.50"
+    ],
+    [
+     "4119",
+     "2026-11-05",
+     "2026-12-05",
+     "C-10",
+     "Hazel & Rook Books",
+     "84.00"
+    ]
+   ]
+  },
+  "payments": {
+   "head": [
+    "Payment ID",
+    "Date Received",
+    "Invoice #",
+    "Amount",
+    "Method"
+   ],
+   "rows": [
+    [
+     "P-2001",
+     "2026-08-28",
+     "4100",
+     "175.00",
+     "Check"
+    ],
+    [
+     "P-2002",
+     "2026-10-02",
+     "4103",
+     "188.50",
+     "Check"
+    ],
+    [
+     "P-2003",
+     "2026-10-09",
+     "4101",
+     "310.00",
+     "Check"
+    ],
+    [
+     "P-2004",
+     "2026-10-13",
+     "4104",
+     "240.00",
+     "Card"
+    ],
+    [
+     "P-2005",
+     "2026-10-26",
+     "4106",
+     "96.00",
+     "Cash"
+    ],
+    [
+     "P-2006",
+     "2026-11-03",
+     "4111",
+     "129.00",
+     "Card"
+    ],
+    [
+     "P-2007",
+     "2026-11-05",
+     "4108",
+     "1000.00",
+     "Check"
+    ],
+    [
+     "P-2008",
+     "2026-11-24",
+     "4111",
+     "364.75",
+     "Check"
+    ]
+   ]
+  },
+  "credit_memos": {
+   "head": [
+    "Credit Memo #",
+    "Credit Date",
+    "Invoice #",
+    "Amount",
+    "Reason"
+   ],
+   "rows": [
+    [
+     "CM-31",
+     "2026-10-19",
+     "4105",
+     "415.00",
+     "Order canceled"
+    ]
+   ]
+  },
+  "customers": {
+   "head": [
+    "Account",
+    "Customer",
+    "Email",
+    "Phone"
+   ],
+   "rows": [
+    [
+     "C-01",
+     "Bluefinch Cafe",
+     "accounts@bluefinch.example.com",
+     "(555) 555-0111"
+    ],
+    [
+     "C-02",
+     "Crumb & Ladder Bakery",
+     "hello@crumbladder.example.com",
+     "(555) 555-0112"
+    ],
+    [
+     "C-03",
+     "Tidewheel Dental",
+     "office@tidewheel.example.com",
+     "(555) 555-0113"
+    ],
+    [
+     "C-04",
+     "Otter Creek Youth Soccer",
+     "treasurer@ottercreek.example.com",
+     "(555) 555-0114"
+    ],
+    [
+     "C-05",
+     "Lanternfish Realty",
+     "ap@lanternfish.example.com",
+     "(555) 555-0115"
+    ],
+    [
+     "C-06",
+     "Spoke & Thistle Bikes",
+     "shop@spokethistle.example.com",
+     "(555) 555-0116"
+    ],
+    [
+     "C-07",
+     "Marrow Lane Florist",
+     "orders@marrowlane.example.com",
+     "(555) 555-0117"
+    ],
+    [
+     "C-08",
+     "Copperkettle Diner",
+     "manager@copperkettle.example.com",
+     "(555) 555-0118"
+    ],
+    [
+     "C-09",
+     "Pebblewick Vet Clinic",
+     "billing@pebblewick.example.com",
+     "(555) 555-0119"
+    ],
+    [
+     "C-10",
+     "Hazel & Rook Books",
+     "hello@hazelrook.example.com",
+     "(555) 555-0120"
+    ]
+   ]
+  }
+ },
+ "report": {
+  "customers": [
+   {
+    "name": "Spoke & Thistle Bikes",
+    "owes": "$1,260.00",
+    "ready": true,
+    "reasons": [],
+    "invoices": [
+     {
+      "no": "4102",
+      "due": "September 19, 2026",
+      "late": 72,
+      "owes": "$1,260.00"
+     }
+    ]
+   },
+   {
+    "name": "Lanternfish Realty",
+    "owes": "$850.00",
+    "ready": false,
+    "reasons": [
+     "4108 is partly paid: 1,000.00 received of 1,850.00. Confirm that amount before asking for the rest"
+    ],
+    "invoices": [
+     {
+      "no": "4108",
+      "due": "November 4, 2026",
+      "late": 26,
+      "owes": "$850.00"
+     }
+    ]
+   },
+   {
+    "name": "Tidewheel Dental",
+    "owes": "$728.40",
+    "ready": true,
+    "reasons": [],
+    "invoices": [
+     {
+      "no": "4109",
+      "due": "November 5, 2026",
+      "late": 25,
+      "owes": "$728.40"
+     }
+    ]
+   },
+   {
+    "name": "Crumb & Ladder Bakery",
+    "owes": "$642.00",
+    "ready": true,
+    "reasons": [],
+    "invoices": [
+     {
+      "no": "4107",
+      "due": "October 25, 2026",
+      "late": 36,
+      "owes": "$642.00"
+     }
+    ]
+   },
+   {
+    "name": "Bluefinch Cafe",
+    "owes": "$583.25",
+    "ready": true,
+    "reasons": [],
+    "invoices": [
+     {
+      "no": "4112",
+      "due": "November 11, 2026",
+      "late": 19,
+      "owes": "$465.00"
+     },
+     {
+      "no": "4114",
+      "due": "November 20, 2026",
+      "late": 10,
+      "owes": "$118.25"
+     }
+    ]
+   },
+   {
+    "name": "Pebblewick Vet Clinic",
+    "owes": "$364.75",
+    "ready": false,
+    "reasons": [
+     "payment P-2008 for exactly 364.75 is recorded against 4111, one slip away from 4110",
+     "invoice 4111 has more in payments and credits than its total, and the extra 364.75 is exactly what is owed here"
+    ],
+    "invoices": [
+     {
+      "no": "4110",
+      "due": "November 7, 2026",
+      "late": 23,
+      "owes": "$364.75"
+     }
+    ]
+   },
+   {
+    "name": "Otter Creek Youth Soccer",
+    "owes": "$287.50",
+    "ready": true,
+    "reasons": [],
+    "invoices": [
+     {
+      "no": "4113",
+      "due": "November 13, 2026",
+      "late": 17,
+      "owes": "$287.50"
+     }
+    ]
+   },
+   {
+    "name": "Copperkettle Diner",
+    "owes": "$212.00",
+    "ready": true,
+    "reasons": [],
+    "invoices": [
+     {
+      "no": "4115",
+      "due": "November 25, 2026",
+      "late": 5,
+      "owes": "$212.00"
+     }
+    ]
+   },
+   {
+    "name": "Marrow Lane Florist",
+    "owes": "$158.00",
+    "ready": true,
+    "reasons": [],
+    "invoices": [
+     {
+      "no": "4116",
+      "due": "November 29, 2026",
+      "late": 1,
+      "owes": "$158.00"
+     }
+    ]
+   }
+  ],
+  "invoices": 10,
+  "total": "$5,085.90"
+ },
+ "round1": {
+  "drafts": [
+   {
+    "id": "001-tidewheel-dental",
+    "name": "Tidewheel Dental",
+    "to": "office@tidewheel.example.com",
+    "subject": "Reminder from Paperkite Signs: invoice 4109",
+    "body": "Hello Tidewheel Dental,\n\nThis is a friendly reminder that our records show invoice 4109 is past due as of November 30, 2026:\n\n  - Invoice 4109 (October 6, 2026): $728.40, due November 5, 2026\n\nTotal due: $728.40\n\nYou can pay by check, or call us to pay by card.\n\nIf you've already sent payment, thank you, and please disregard this note. If anything looks wrong, just reply and we'll sort it out.\n\nThank you,\nDana\nPaperkite Signs\n(555) 555-0100\n",
+    "tone": "friendly",
+    "summary": "$728.40, 1 invoice, oldest 25 days late",
+    "notes": []
+   },
+   {
+    "id": "002-crumb-ladder-bakery",
+    "name": "Crumb & Ladder Bakery",
+    "to": "hello@crumbladder.example.com",
+    "subject": "Reminder from Paperkite Signs: invoice 4107",
+    "body": "Hello Crumb & Ladder Bakery,\n\nThis is a friendly reminder that our records show invoice 4107 is past due as of November 30, 2026:\n\n  - Invoice 4107 (September 25, 2026): $642.00, due October 25, 2026\n\nTotal due: $642.00\n\nYou can pay by check, or call us to pay by card.\n\nIf you've already sent payment, thank you, and please disregard this note. If anything looks wrong, just reply and we'll sort it out.\n\nThank you,\nDana\nPaperkite Signs\n(555) 555-0100\n",
+    "tone": "friendly",
+    "summary": "$642.00, 1 invoice, oldest 36 days late",
+    "notes": []
+   },
+   {
+    "id": "003-bluefinch-cafe",
+    "name": "Bluefinch Cafe",
+    "to": "accounts@bluefinch.example.com",
+    "subject": "Reminder from Paperkite Signs: 2 invoices",
+    "body": "Hello Bluefinch Cafe,\n\nThis is a friendly reminder that our records show 2 invoices are past due as of November 30, 2026:\n\n  - Invoice 4112 (October 12, 2026): $465.00, due November 11, 2026\n  - Invoice 4114 (October 21, 2026): $118.25, due November 20, 2026\n\nTotal due: $583.25\n\nYou can pay by check, or call us to pay by card.\n\nIf you've already sent payment, thank you, and please disregard this note. If anything looks wrong, just reply and we'll sort it out.\n\nThank you,\nDana\nPaperkite Signs\n(555) 555-0100\n",
+    "tone": "friendly",
+    "summary": "$583.25, 2 invoices, oldest 19 days late",
+    "notes": []
+   },
+   {
+    "id": "004-otter-creek-youth-soccer",
+    "name": "Otter Creek Youth Soccer",
+    "to": "treasurer@ottercreek.example.com",
+    "subject": "Reminder from Paperkite Signs: invoice 4113",
+    "body": "Hello Otter Creek Youth Soccer,\n\nThis is a friendly reminder that our records show invoice 4113 is past due as of November 30, 2026:\n\n  - Invoice 4113 (October 14, 2026): $287.50, due November 13, 2026\n\nTotal due: $287.50\n\nYou can pay by check, or call us to pay by card.\n\nIf you've already sent payment, thank you, and please disregard this note. If anything looks wrong, just reply and we'll sort it out.\n\nThank you,\nDana\nPaperkite Signs\n(555) 555-0100\n",
+    "tone": "friendly",
+    "summary": "$287.50, 1 invoice, oldest 17 days late",
+    "notes": []
+   },
+   {
+    "id": "005-copperkettle-diner",
+    "name": "Copperkettle Diner",
+    "to": "manager@copperkettle.example.com",
+    "subject": "Reminder from Paperkite Signs: invoice 4115",
+    "body": "Hello Copperkettle Diner,\n\nThis is a friendly reminder that our records show invoice 4115 is past due as of November 30, 2026:\n\n  - Invoice 4115 (October 26, 2026): $212.00, due November 25, 2026\n\nTotal due: $212.00\n\nYou can pay by check, or call us to pay by card.\n\nIf you've already sent payment, thank you, and please disregard this note. If anything looks wrong, just reply and we'll sort it out.\n\nThank you,\nDana\nPaperkite Signs\n(555) 555-0100\n",
+    "tone": "friendly",
+    "summary": "$212.00, 1 invoice, oldest 5 days late",
+    "notes": []
+   }
+  ],
+  "call": [
+   {
+    "name": "Spoke & Thistle Bikes",
+    "summary": "$1,260.00, 1 invoice, oldest 72 days late",
+    "notes": [
+     "More than 60 days late: a call usually works better. (555) 555-0116"
+    ]
+   }
+  ],
+  "check": [
+   {
+    "name": "Lanternfish Realty",
+    "summary": "$850.00, 1 invoice, oldest 26 days late",
+    "notes": [
+     "4108 is partly paid: 1,000.00 received of 1,850.00. Confirm that amount before asking for the rest"
+    ]
+   },
+   {
+    "name": "Pebblewick Vet Clinic",
+    "summary": "$364.75, 1 invoice, oldest 23 days late",
+    "notes": [
+     "payment P-2008 for exactly 364.75 is recorded against 4111, one slip away from 4110",
+     "invoice 4111 has more in payments and credits than its total, and the extra 364.75 is exactly what is owed here"
+    ]
+   }
+  ],
+  "later": [
+   {
+    "name": "Marrow Lane Florist",
+    "summary": "$158.00, 1 invoice, oldest 1 days late",
+    "notes": [
+     "less than 3 days late"
+    ]
+   }
+  ]
+ },
+ "paid_meanwhile": {
+  "name": "Otter Creek Youth Soccer",
+  "head": [
+   "Payment ID",
+   "Date Received",
+   "Invoice #",
+   "Amount",
+   "Method"
+  ],
+  "row": [
+   "P-2009",
+   "2026-11-30",
+   "4113",
+   "287.50",
+   "Card"
+  ]
+ },
+ "decisions": {
+  "001-tidewheel-dental": {
+   "approved": true,
+   "why": ""
+  },
+  "002-crumb-ladder-bakery": {
+   "approved": true,
+   "why": ""
+  },
+  "003-bluefinch-cafe": {
+   "approved": true,
+   "why": ""
+  },
+  "004-otter-creek-youth-soccer": {
+   "approved": false,
+   "why": "Otter Creek Youth Soccer no longer owes anything overdue; nothing was approved"
+  },
+  "005-copperkettle-diner": {
+   "approved": true,
+   "why": ""
+  }
+ },
+ "replies": [
+  {
+   "name": "Bluefinch Cafe",
+   "day": "December 1, 2026",
+   "text": "Hi Dana,\n\nThe October order was for five menu boards and we only got three. Nobody ever came back with the other two. I'm not paying the full amount until that's sorted out.\n\nPriya",
+   "label": [
+    "Disagrees with the bill"
+   ],
+   "pay_date": null,
+   "right": [
+    "Disagrees with the bill"
+   ],
+   "correct": true,
+   "notes": [],
+   "until": null
+  },
+  {
+   "name": "Crumb & Ladder Bakery",
+   "day": "December 1, 2026",
+   "text": "Sent it Friday. Can you confirm when it lands?",
+   "label": [
+    "Asks something",
+    "Says they will pay"
+   ],
+   "pay_date": "December 4, 2026",
+   "right": [
+    "Says it's paid",
+    "Asks something"
+   ],
+   "correct": false,
+   "notes": [],
+   "until": null
+  },
+  {
+   "name": "Tidewheel Dental",
+   "day": "December 2, 2026",
+   "text": "Good morning,\n\nThis is approved and will go out in our payment run on Friday, December 11. Sorry for the wait.\n\nFront office, Tidewheel Dental",
+   "label": [
+    "Says they will pay"
+   ],
+   "pay_date": "December 11, 2026",
+   "right": [
+    "Says they will pay"
+   ],
+   "correct": true,
+   "notes": [],
+   "until": "December 11, 2026"
+  }
+ ],
+ "round2": {
+  "drafts": [
+   {
+    "id": "001-copperkettle-diner",
+    "name": "Copperkettle Diner",
+    "to": "manager@copperkettle.example.com",
+    "subject": "Past due: invoice 4115 from Paperkite Signs",
+    "body": "Hello Copperkettle Diner,\n\nOur records show invoice 4115 is still unpaid as of December 11, 2026:\n\n  - Invoice 4115 (October 26, 2026): $212.00, due November 25, 2026\n\nTotal due: $212.00\n\nPlease send payment this week, or reply to let us know when we can expect it. You can pay by check, or call us to pay by card.\n\nIf you've already paid, or if you disagree with any of these amounts, please tell us so we can correct our records.\n\nThank you,\nDana\nPaperkite Signs\n(555) 555-0100\n",
+    "tone": "firm",
+    "summary": "$212.00, 1 invoice, oldest 16 days late",
+    "notes": [
+     "Reminded 1 time before, last on November 30, 2026"
+    ]
+   },
+   {
+    "id": "002-marrow-lane-florist",
+    "name": "Marrow Lane Florist",
+    "to": "orders@marrowlane.example.com",
+    "subject": "Reminder from Paperkite Signs: invoice 4116",
+    "body": "Hello Marrow Lane Florist,\n\nThis is a friendly reminder that our records show invoice 4116 is past due as of December 11, 2026:\n\n  - Invoice 4116 (October 30, 2026): $158.00, due November 29, 2026\n\nTotal due: $158.00\n\nYou can pay by check, or call us to pay by card.\n\nIf you've already sent payment, thank you, and please disregard this note. If anything looks wrong, just reply and we'll sort it out.\n\nThank you,\nDana\nPaperkite Signs\n(555) 555-0100\n",
+    "tone": "friendly",
+    "summary": "$158.00, 1 invoice, oldest 12 days late",
+    "notes": []
+   }
+  ],
+  "call": [
+   {
+    "name": "Spoke & Thistle Bikes",
+    "summary": "$1,260.00, 1 invoice, oldest 83 days late",
+    "notes": [
+     "More than 60 days late: a call usually works better. (555) 555-0116"
+    ]
+   }
+  ],
+  "check": [
+   {
+    "name": "Lanternfish Realty",
+    "summary": "$850.00, 1 invoice, oldest 37 days late",
+    "notes": [
+     "4108 is partly paid: 1,000.00 received of 1,850.00. Confirm that amount before asking for the rest"
+    ]
+   },
+   {
+    "name": "Crumb & Ladder Bakery",
+    "summary": "$642.00, 1 invoice, oldest 47 days late",
+    "notes": [
+     "replied on December 1, 2026; read it and mark it handled before any reminder"
+    ]
+   },
+   {
+    "name": "Bluefinch Cafe",
+    "summary": "$583.25, 2 invoices, oldest 30 days late",
+    "notes": [
+     "replied on December 1, 2026; read it and mark it handled before any reminder"
+    ]
+   },
+   {
+    "name": "Pebblewick Vet Clinic",
+    "summary": "$364.75, 1 invoice, oldest 34 days late",
+    "notes": [
+     "payment P-2008 for exactly 364.75 is recorded against 4111, one slip away from 4110",
+     "invoice 4111 has more in payments and credits than its total, and the extra 364.75 is exactly what is owed here"
+    ]
+   }
+  ],
+  "later": [
+   {
+    "name": "Tidewheel Dental",
+    "summary": "$728.40, 1 invoice, oldest 36 days late",
+    "notes": [
+     "you agreed to wait until December 11, 2026"
+    ]
+   }
+  ]
+ }
+};
+
+const h = (tag, props, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) k === "on" ? e.addEventListener("click", v) : v === true ? e.setAttribute(k, "") : v !== false && v != null && e.setAttribute(k, v);
+  e.append(...kids.flat(9).filter(k => k != null && k !== false));
+  return e;
+};
+const p = (...t) => h("p", null, ...t);
+const count = (n, one, many) => n + " " + (n === 1 ? one : many);
+const short = d => d.replace(/, \d{4}$/, "");
+const stamp = (kind, text) => h("span", {class: "stamp " + kind}, text);
+
+const grid = t => h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": "Table"}, h("table", null,
+  h("thead", null, h("tr", null, t.head.map(c => h("th", {class: /Total|Amount/.test(c) && "num"}, c)))),
+  h("tbody", null, t.rows.map(r => h("tr", null, r.map((c, i) => h("td", {class: /Total|Amount/.test(t.head[i]) && "num"}, c)))))));
+
+const listed = (rows, warn) => rows.map(r => h("div", {class: "row" + (warn ? " warn" : "")}, h("div", {class: "who"}, r.name), h("div", {class: "amt"}, r.summary.split(", ")[0]),
+  r.notes.map(n => h("p", {class: "why wide"}, n))));
+const group = (title, rows) => rows.length ? [h("h2", null, title), listed(rows, title === "Check first")] : [];
+const message = (d, open) => h("details", {class: "wide", open}, h("summary", null, d.subject), h("pre", null, d.body));
+const drafts = (rows, openFirst) => rows.map((d, i) => h("div", {class: "row"}, h("div", {class: "who"}, d.name), h("div", {class: "amt"}, d.summary.split(", ")[0]),
+  h("div", {class: "sub wide"}, d.tone[0].toUpperCase() + d.tone.slice(1) + " wording, " + d.summary.split(", ").slice(1).join(", ")), d.notes.map(n => h("p", {class: "why wide"}, n)), message(d, openFirst && i === 0)));
+
+const chosen = {};
+let book = "invoices";
+const BOOKS = {invoices: "Invoices", payments: "Payments", credit_memos: "Credits", customers: "Customers"};
+
+const STEPS = [
+  ["The books", () => [
+    h("h1", null, D.company + " wants to know who still owes it money"),
+    p("The answer is spread over four exports from the bookkeeping program. Some invoices are paid, one was canceled, one is partly paid, and one payment was typed against the wrong invoice."),
+    h("div", {class: "tabs"}, Object.keys(BOOKS).map(k => h("button", {class: "btn", "aria-pressed": String(k === book), on: () => { book = k; draw(); }}, BOOKS[k] + " (" + D.books[k].rows.length + ")"))),
+    grid(D.books[book])]],
+
+  ["Who owes what", () => [
+    h("h1", null, count(D.report.invoices, "invoice is", "invoices are") + " overdue, " + D.report.total + " in all"),
+    p("Ordinary code works this out, with no AI. The worst mistake would be asking someone for money they don't owe, so anything doubtful is held for " + D.owner + " to check, with the reason."),
+    p("Hazel & Rook Books has an unpaid invoice too, but the order was canceled with a credit, so it isn't listed."),
+    D.report.customers.map(c => h("div", {class: "row warn"}, h("div", {class: "who"}, c.name), h("div", {class: "amt"}, c.owes),
+      h("div", {class: "sub wide"}, c.invoices.map(i => "Invoice " + i.no + ", " + count(i.late, "day", "days") + " late").join("; ")),
+      c.ready ? null : [h("div", {class: "wide"}, stamp("hold", "Check first")), c.reasons.map(r => h("p", {class: "why wide"}, r))]))]],
+
+  ["Drafts", () => [
+    h("h1", null, count(D.round1.drafts.length, "reminder is", "reminders are") + " drafted, and none can go out yet"),
+    p("The wording comes from templates the owner can edit. Code fills in the amounts, then reads each finished message back and compares it with the books."),
+    drafts(D.round1.drafts, true),
+    group("Better to call", D.round1.call), group("Check first", D.round1.check), group("Left alone for now", D.round1.later)]],
+
+  ["Approval", () => [
+    h("h1", null, D.owner + " decides on every message"),
+    h("div", {class: "event"}, h("p", null, h("b", null, "Meanwhile: "), D.paid_meanwhile.name + " pays, after its reminder was drafted. This line is added to the payments export:"), h("code", null, D.paid_meanwhile.row.join(", "))),
+    p("Try approving them all. The program reads the books again before each approval."),
+    D.round1.drafts.map(d => {
+      const pick = chosen[d.id], r = D.decisions[d.id];
+      const set = v => () => { chosen[d.id] = v; draw(d.id); };
+      return h("div", {class: "row", id: d.id, tabindex: "-1"}, h("div", {class: "who"}, d.name), h("div", {class: "amt"}, d.summary.split(", ")[0]),
+        h("div", {class: "act wide", role: "status"}, !pick ? [h("button", {class: "btn main", on: set("approve"), "aria-label": "Approve " + d.name}, "Approve"), h("button", {class: "btn", on: set("skip"), "aria-label": "Skip " + d.name}, "Skip")]
+          : [pick === "skip" ? [stamp("hold", "Skipped"), "Nothing happens this time."] : r.approved ? [stamp("ok", "Approved"), "Not sent. It's ready for " + D.owner + " to copy and send."] : [stamp("no", "Refused"), r.why + "."],
+             h("button", {class: "btn", on: set(null), "aria-label": "Undo " + d.name}, "Undo")]));
+    }),
+    h("p", {class: "sub", style: "margin-top:16px"}, "The recording goes on as if " + D.owner + " approved all of them.")]],
+
+  ["Replies", () => [
+    h("h1", null, "Three customers write back, and all three are paused"),
+    p("Any reply stops that customer's reminders. Ordinary code does that before the AI sees the message. An AI model on the shop's own computer and a simple word list then suggest labels, so " + D.owner + " knows what to read first."),
+    D.replies.map(r => h("div", {class: "reply"}, h("div", null, h("span", {class: "who"}, r.name), " ", h("span", {class: "sub"}, short(r.day))), h("pre", null, r.text),
+      h("div", null, stamp("hold", "Paused"), r.correct ? null : stamp("no", "Wrong label")),
+      h("dl", null, h("dt", null, "Suggested label"), h("dd", null, r.label.join(", ") + (r.pay_date ? ". Day to pay: " + short(r.pay_date) : "")),
+        r.correct ? null : [h("dt", null, "What they meant"), h("dd", null, r.right.join(", ")),
+          h("dt", null, "Why it's here"), h("dd", null, "We chose this message because the program got it wrong in testing. The customer is still paused, because the pause never depends on the label.")],
+        r.until ? [h("dt", null, D.owner + "'s answer"), h("dd", null, "Agrees to wait through " + short(r.until))] : null)))]],
+
+  ["Next round", () => [
+    h("h1", null, "On " + short(D.day2) + ", everyone who replied is left alone"),
+    p("The program starts again from the new exports and its own record of every decision. The diner never answered, so it gets a firmer note. Nobody hears from the shop twice within 10 days."),
+    drafts(D.round2.drafts, true), group("Check first", D.round2.check), group("Left alone for now", D.round2.later), group("Better to call", D.round2.call)]],
+
+  ["Limits", () => [
+    h("h1", null, "What has been tested, and what hasn't"),
+    p("No real business has used this yet. Every number below comes from made-up companies and messages we wrote ourselves, so expect real records and real mail to be harder."),
+    h("div", {class: "scroll result", style: "max-height:none"}, h("table", null, h("thead", null, h("tr", null, h("th", null, "Test"), h("th", null, "Result"))), h("tbody", null, [
+      ["Three simulated months of reminders", "1,147 reminders approved, none for money that wasn't owed"],
+      ["Records damaged on purpose", "No wrong reminders from 2,400 damaged records. Each of the two earlier versions let one through"],
+      ["Finding disputes among 80 test replies", "25 of 25"],
+      ["Finding \"already paid\" among the same replies", "17 of 20. The other 3 were missed"]].map(r => h("tr", null, r.map(c => h("td", null, c))))))),
+    h("h2", null, "What it can't do"),
+    p("It can't send anything or open a mailbox: the owner exports the files and sends the messages. It can't notice a payment that was never entered in the books. Approving counts as reminding, since it can't see what was really sent."),
+    h("h2", null, "Who does what"),
+    p("Ordinary code decides who owes what, writes the drafts and pauses customers. The AI only labels replies. A person approves every message.")]]
+];
+
+const spot = location.hash.slice(1).split("-");
+let at = Math.min(Math.max(parseInt(spot[0], 10) || 1, 1), STEPS.length) - 1;
+if (spot[1] === "all") D.round1.drafts.forEach(d => chosen[d.id] = "approve");
+
+const go = n => { at = n; history.replaceState(null, "", "#" + (n + 1)); draw("top"); };
+function draw(focus) {
+  const nav = document.querySelector("nav"), main = document.querySelector("main");
+  nav.replaceChildren(...STEPS.map(([name], i) => h("button", {on: () => go(i), "aria-current": i === at && "step"}, (i + 1) + ". " + name)));
+  const on = nav.children[at];
+  nav.scrollLeft = on.offsetLeft - nav.offsetLeft - 20;
+  main.replaceChildren(...STEPS[at][1]().flat(9).filter(Boolean), h("div", {class: "go"},
+    h("button", {class: "btn", disabled: at === 0, on: () => go(at - 1)}, "Back"),
+    at < STEPS.length - 1 ? h("button", {class: "btn main", on: () => go(at + 1)}, "Next: " + STEPS[at + 1][0].toLowerCase()) : h("button", {class: "btn main", on: () => { Object.keys(chosen).forEach(k => delete chosen[k]); go(0); }}, "Start again")));
+  if (focus === "top") { scrollTo(0, 0); const t = main.querySelector("h1"); t.tabIndex = -1; t.focus({preventScroll: true}); }
+  else if (focus) (document.getElementById(focus).querySelector("button") || document.getElementById(focus)).focus({preventScroll: true});
+}
+draw();
+</script>
+</body>
+</html>

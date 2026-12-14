@@ -1,114 +1,139 @@
 # Demos
 
-**Evidence:** Verified in this repo for the Nextimus graybox stills, the Good-town style-test comparison, the five D20 Forge in-app screenshots, and the pawn-bench previews below. There are no paper-trading screenshots, and no synthetic stand-ins.
+Screenshots and previews for the projects in this repo. Every image shows only my own work, or Quaternius and Kenney assets credited below. The adaptive-inference demo is real program output on made-up data: the shop, its customers and their messages are fictional. There are no paper-trading screenshots, and no image here is a mock-up of a result that didn't happen.
 
-## Nextimus — Good town square (PR #287)
+## Nextimus: Good town square
 
-These are the 1920×1080 captures attached to private PR #287. They were exported from `art/previews/` at commit `e6f69f4` and renamed so the public filenames do not refer to Xenimus. I reviewed both frames on 19 Nov 2026, America/Chicago (CST): programmer-art graybox only; labels are in-game NPC names (Merchant, Town Warden); no Xenimus UI or footage; no account names or paths. PNG metadata is IHDR/sRGB/IDAT/IEND only.
+The first two are 1920×1080 captures from the real in-game camera, taken for the camera change described in the [case study](../case-studies/nextimus.md). Godot reported an orthographic size of 7.25 m with the player's feet at the center of the screen. The tall blue capsule is the player.
 
 ![Nextimus Good town square, 50° orthographic follow camera](nextimus-good-town-square-angled-50.png)
 
-*50° angled follow camera, Good town square. Godot reported orthographic size 7.25 m and the player's feet at the viewport centre. The tall blue capsule is the player.*
+*50° angled follow camera.*
 
 ![Nextimus Good town square, 72° top-down follow camera](nextimus-good-town-square-top-72.png)
 
-*Same position, 72° top-down view.*
+*The same position at 72° top-down.*
 
-The style-test frames below are in-engine Good-town previews from 23 Oct 2026, 3:36 PM America/Chicago (CDT), commit `55194db` (issue #92, PR #108), in the frozen Nextimus-pawn tree. Knight, my Claude-backed art agent, built the scene under my direction. They are Nextimus scene work, not a pawn-bench T-task — T1–T10 have no town-scene tasks. I reviewed both frames: no usernames, paths, terminal text, or Xenimus imagery. Buildings, nature, and props are Quaternius MegaKits (Medieval Village, Stylized Nature, Fantasy Props; **CC0 1.0**). Knight built the fountain, lamp posts, and ground textures for this look test. The original style-test brief specified a 48 × 48 m square. A later issue describes a current playable Good town square of 24 × 24 m and asks for a still-smaller size; that further shrink was still open in the issue. The two individual style-test frames are 1280×720. The two graybox-vs-style-test composites are 2596×784. Chunks are IHDR/sRGB/IDAT/IEND only.
+The next four are in-engine previews of a Good-town style test from October 23, 2026. Knight, my Claude-based art agent, built the scene. Buildings, nature, and props are [Quaternius](https://quaternius.com/) MegaKits (Medieval Village, Stylized Nature, Fantasy Props; CC0 1.0). Knight made the fountain, lamp posts, and ground textures. The original brief called for a 48 × 48 m square, and the playable square has since shrunk to 24 × 24 m.
 
 ![Good town square, angled: graybox vs style test](nextimus-good-town-angled-graybox-vs-style-test.png)
 
-*Side by side. Left: graybox Good town square, 50° follow camera, PR #287, 12 Nov 2026. Right: Good-town style test, angled day, 23 Oct 2026, built by Knight (Claude-backed agent, directed by Kevin). The style-test frame is mostly the oversized paved square, with kit nature at the far edge. Buildings, nature, and props are Quaternius MegaKits (CC0).*
+*Left: the graybox. Right: the style test, angled day view.*
 
 ![Good town square, top-down: graybox vs style test](nextimus-good-town-top-graybox-vs-style-test.png)
 
-*Same pairing, 72° top-down graybox and the style-test top-down day view, also built by Knight (Claude-backed agent, directed by Kevin). The fountain sits in the square; Quaternius kit buildings with blue roofs are visible along the right edge.*
+*The same pairing from the top-down view.*
 
 ![Good-town style test, angled day](nextimus-good-town-style-test-angled-day.png)
 
-*Style test, angled day, 1280×720, built by Knight (Claude-backed agent, directed by Kevin). Not a pawn-bench T-task. Kits are Quaternius (CC0).*
+*Style test, angled day (1280×720).*
 
 ![Good-town style test, top-down day](nextimus-good-town-style-test-top-day.png)
 
-*Style test, top-down day. Same source, date, and credit as the angled style-test frame: built by Knight (Claude-backed agent, directed by Kevin). Kits are Quaternius (CC0).*
+*Style test, top-down day.*
 
-File paths in this folder:
+## D20 Forge
 
-- `nextimus-good-town-square-angled-50.png`
-- `nextimus-good-town-square-top-72.png`
-- `nextimus-good-town-style-test-angled-day.png`
-- `nextimus-good-town-style-test-top-day.png`
-- `nextimus-good-town-angled-graybox-vs-style-test.png`
-- `nextimus-good-town-top-graybox-vs-style-test.png`
-
-## D20 Forge — in-app screens (v0)
-
-iPhone screenshots of the running app (in-app title Realms of Valor). I cropped off the iOS status bar and the "App Store" back label, stripped EXIF and GPS (verified: no APP1 Exif/XMP, no PIL EXIF tags), and resized to 660×1354. Map tiles are Kenney Tiny Town / Tiny Dungeon (**CC0**). Character portraits are from a commercially licensed sprite pack; I did not author those sprites, and the raw sprite files are not in this repository.
+Screenshots of the v0 app running on an iPhone, cropped and resized. Map tiles are [Kenney](https://kenney.nl/) Tiny Town and Tiny Dungeon (CC0). Character portraits are from a commercially licensed sprite pack I didn't author, and the raw sprite files aren't in this repo.
 
 ![D20 Forge party roster](d20-forge-party.jpg)
 
-*Party tab, scrolled down, showing two test parties of up to four. Visible here: three members of the level-2 test party I played up from level 1 (Clera, Merla, and Grukk, placeholder initial — Bram is the fourth member of that party, seen in the Haven, Woods, and Inventory stills) and two members of a separate level-5 test party (Bram and a second Clera).*
+*Party tab: two test parties of up to four.*
 
 ![D20 Forge, Haven Village](d20-forge-haven-village.jpg)
 
-*Adventure tab, Haven Village, with a Kenney-tiled map and inn / shop / quest-board actions.*
+*Adventure tab, Haven Village.*
 
 ![D20 Forge, Whispering Woods](d20-forge-woods.jpg)
 
-*Adventure tab, Whispering Woods (danger 3), with a Kenney-tiled forest map and explore / hunt actions.*
+*Adventure tab, Whispering Woods (danger 3).*
 
 ![D20 Forge party inventory](d20-forge-inventory.jpg)
 
-*Party Inventory, Grukk's gear expanded. Party purse 455 gp.*
+*Party inventory with one character's gear expanded.*
 
 ![D20 Forge spells and recent events](d20-forge-spells-events.jpg)
 
-*Adventure tab, scrolled: travel choices, a Cast a Spell list, and a recent-events log.*
+*Adventure tab: travel choices, spell list, and recent events.*
 
-File paths in this folder:
+## print-portal
 
-- `d20-forge-party.jpg`
-- `d20-forge-haven-village.jpg`
-- `d20-forge-woods.jpg`
-- `d20-forge-inventory.jpg`
-- `d20-forge-spells-events.jpg`
+Screenshots of the private print-portal, taken on December 14, 2026, from a demo copy of my real jobs and catalog. The designs in them were written by AI (the local model inside the portal, or Claude) at my direction, with my approval. Context is in the [case study](../case-studies/print-portal.md).
 
+[![Time-lapse of the pen cup printing in four colors](print-portal-timelapse-pen-cup.gif)](print-portal-timelapse-pen-cup.mp4)
 
-## pawn-bench — kit previews and attack loops
+*A real print on the Flashforge Creator 5 Pro on December 14, 2026: a twisted hexagonal pen cup in four color bands. Claude designed the cup in OpenSCAD at my direction, with my approval, and I added it to the portal's catalog and printed it from there as-is. This is the portal's own time-lapse (a frame every 2 seconds), sped up 2.5 times here. I trimmed the first 17 seconds, when the print head was still moving into place before printing began. The [38-second MP4, 4.8 MB](print-portal-timelapse-pen-cup.mp4) plays at normal time-lapse speed.*
 
-Two stills are harness preview renders (512×512) of passing `q36` exports from the 14 Nov 2026 16/16 overnight set. I extracted them from the frozen Nextimus-pawn run branches, stripped Blender text/EXIF/ICC (PNG chunks are IHDR/IDAT/IEND only), and left them at 512 px. The three GIFs are Godot `Sword_Attack` loops (19 frames at 12.5 fps, 80 ms per frame, 960×540, under 1 MB each) from the harness `kit_scene` tool, rendered on 12 Nov 2026, America/Chicago (CST), from the T15 **reference kit** — not from an overnight agent export. I reviewed every frame: characters on a plain backdrop only; no usernames, paths, terminal text, account UI, or Xenimus imagery. Raw `.glb` / `.blend` files are not in this repository.
+![The portal's camera page at the first band of a twisted hexagonal pen cup](print-portal-timelapse-first-band.png)
 
-The work is more than assembly. The agent has to join [Quaternius](https://quaternius.com/) Source parts onto one 65-bone armature without re-skinning, and **pare them to at most 10,000 triangles** (6 surfaces for T11–T12; 12 surfaces per loadout for T13–T16) while keeping source UVs, textures, and skin weights. I did not author those meshes; the packs are **CC0 1.0**. Triangle counts in the captions are from `glb_check.py` / `kit_check.py` in the result files. The full overnight table is in the [pawn-bench case study](../case-studies/pawn-bench.md).
+*The portal's camera page at the first band of the same pen cup. I replayed the frame from the print's time-lapse through the page, so this isn't a live view, even though the page says "Live".*
+
+![The camera page mid-print, the lower bands done](print-portal-timelapse-mid-print.png)
+
+*Mid-print, replayed the same way: the second band is done and the third is starting.*
+
+![The camera page with the finished cup and the print head parked](print-portal-timelapse-finished.png)
+
+*The finished cup, with the head parked.*
+
+![The job page after the print, with its time-lapse video](print-portal-timelapse-job-page.png)
+
+*The job page after the print. It reads "From the catalog" because I added the cup to the catalog first. The portal recorded its own time-lapse: 1,667 frames, one every 2 seconds, about 55 seconds of video before I trimmed it. The page's warning says the model's mesh isn't watertight; it printed fine as-is.*
+
+![A design review page with 3D view, previews, and revision history](print-portal-design-review.png)
+
+*The review page for a design the local model made, with its previews, a 3D view, and the revision history. The history shows my feedback sending it back for another try.*
+
+![The Print it card, saying a person approves the preview and confirms the plate is clear before anything prints](print-portal-approval-note.png)
+
+*The print card on a catalog item. It says I still check the preview and approve it, then confirm the plate is clear, before anything prints.*
+
+![A design waiting for review, with the Approve this design button](print-portal-needs-review-approve.png)
+
+*A design waiting for my review. I typed a one-line request for a keychain tag with my initials, and the local model wrote the OpenSCAD. The page shows its notes, a 3D view, and previews, with "Send back for revision", "Reject", and "Approve this design" below. Nothing is sliced until I approve, and nothing prints until I also confirm the plate is clear.*
+
+![The What's loaded page listing the color in each of four material slots](print-portal-whats-loaded.png)
+
+*The "What's loaded" page: the color in each of the printer's four material slots.*
+
+![The portal's home page on a phone](print-portal-phone-home.png)
+
+*The home page on a phone (390 px wide): printer status, the new-idea form, and the start of the job list. Sending an idea from my phone was the point of the project.*
+
+## adaptive-inference
+
+A recorded walk-through of the overdue-invoice work, on the books of a fictional sign shop. The saved results come from a real run of the program, and the page only steps through them. Context is in the [case study](../case-studies/adaptive-inference.md); the [demo page and its notes](adaptive-inference/README.md) are in this repo.
+
+![Recorded walk-through of the overdue-invoice steps](adaptive-inference/overdue-invoices.gif)
+
+*A recorded walk-through of the overdue-invoice steps on a made-up sign shop's books. It's saved output from a real run of the program, and nothing is sent.*
+
+![An approval is refused because the customer has paid](adaptive-inference/overdue-invoices-4-approval-refused.png)
+
+*A customer paid after its reminder was drafted. Approving makes the program read the books again, and it refuses. That's the check I wanted before anything goes out.*
+
+The click-through version is [`overdue-invoices.html`](adaptive-inference/overdue-invoices.html). It's one file that loads nothing from the internet. Download it and open it in a browser.
+
+## pawn-bench
+
+Two stills are preview renders of passing exports from the November 14, 2026, overnight set. The three GIFs are Godot `Sword_Attack` loops of the T15 reference kit, rendered on November 12 with the harness `kit_scene` tool, so they show the reference kit and not agent output. All art is Quaternius (CC0 1.0); I didn't make the meshes or animations. The [case study](../case-studies/pawn-bench.md) has the full captions and numbers.
 
 ![T11 male Knight, helmet off, three-quarter preview](pawn-bench-t11-knight-threequarter.png)
 
-*T11, male Knight (helmet off). Passing q36 preview from the 14 Nov 2026 16/16 set, graded by the harness. The agent had to pare four Quaternius Source parts — about 31,000 triangles in the task brief after the helmet is removed; the four listed source figures add to about 32,700 with it on — down to at most 10,000 triangles and 6 surfaces, without re-skinning. The checker recorded 9,847 triangles and 4 surfaces. Art is Quaternius (CC0).*
+*T11 male Knight, helmet off: 9,847 triangles and 4 surfaces.*
 
 ![T15 male hair kit, mixed loadout](pawn-bench-t15-male-kit-mix.png)
 
-*T15, male hair kit, mixed loadout (ponytail, Knight torso, Ranger arms, legs, and boots). Passing q36 preview from the 14 Nov 2026 16/16 set, graded by the harness. Every loadout has to stay at or under 10,000 triangles and 12 surfaces; the Knight arms alone are 9,144 triangles in the source, the Ranger boots 9,172. On this run the checker recorded 8,623 triangles and 9 surfaces for this mix, and 9,995 for the heaviest loadout. Art is Quaternius (CC0).*
+*T15 mixed loadout: 8,623 triangles and 9 surfaces.*
 
 ![T15 Sword_Attack, four loadouts, angled view](pawn-bench-t15-sword-attack-angled.gif)
 
-*T15, male hair kit. Animated Sword_Attack preview of the four loadouts (bare, full Knight, full Ranger, and a mix) in the harness Godot test scene. This GIF was rendered from the T15 reference kit on 12 Nov 2026, not from the 14 Nov agent run. The kit_scene log recorded 6,759, 9,460, 9,552, and 8,862 triangles for those four loadouts, each under the 10,000-triangle budget. Meshes and art are Quaternius (CC0). The task keeps the source rig and skin weights so the clips still play.*
+*T15 reference kit, four loadouts, angled view.*
 
 ![T15 Sword_Attack, bare and Knight close view](pawn-bench-t15-sword-attack-close1.gif)
 
-*Same T15 reference scene, close view of the bare and full-Knight loadouts during Sword_Attack. Quaternius (CC0) meshes and art; source animations playing on the preserved rig.*
+*Close view: bare and full Knight.*
 
 ![T15 Sword_Attack, Ranger and mix close view](pawn-bench-t15-sword-attack-close2.gif)
 
-*Same T15 reference scene, close view of the full-Ranger and mix loadouts during Sword_Attack. Quaternius (CC0) meshes and art; source animations playing on the preserved rig.*
-
-File paths in this folder:
-
-- `pawn-bench-t11-knight-threequarter.png`
-- `pawn-bench-t15-male-kit-mix.png`
-- `pawn-bench-t15-sword-attack-angled.gif`
-- `pawn-bench-t15-sword-attack-close1.gif`
-- `pawn-bench-t15-sword-attack-close2.gif`
-
-## Other projects
-
-- **pawn-bench.** The harness and the [cleaned 16/16 results summary](../examples/pawn-bench/RESULTS-SUMMARY.md) are still the main artifacts. Selected previews are in the section above; transcripts and raw result files stay private.
-- **paper-trading-runner.** No dashboard screenshots are included. The artifact is the described safety behavior (paper only, live-key refusal) plus the dated commit trail, not a ledger or a running host. The case study mentions the research tab (news, public U.S. House filings, IPO / S-1) at a high level only.
+*Close view: full Ranger and mix.*

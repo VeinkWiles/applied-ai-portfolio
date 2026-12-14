@@ -1,6 +1,6 @@
 # Reproducing pawn-bench from this public copy
 
-This is an honest limit list, not a one-command quick start.
+This is a list of what the public copy can and can't do. It isn't a one-command quick start.
 
 ## What this folder is
 
@@ -35,8 +35,8 @@ If a support file a given option needs is missing, `run.sh` now exits immediatel
 
 ## What you still cannot reproduce from the public copy
 
-- The 16/16 overnight table, byte for byte. The raw result files and the private lab notebook are not published. The cleaned summary is.
+- The overnight table, byte for byte. The raw result files and the private lab notebook are not published. The cleaned summary is.
 - Visual regrades (the T13 seam miss and the T11 3.6% shape miss) without the original exports and a reference to compare them to.
 - T1–T7 Godot/GDScript tasks, which need the frozen game checkout and Godot, not only Python. T4 can use the published log fixtures, but the summarizer script the task asks the agent to write lives in the private game tree.
 
-Infrastructure and provider errors are not scored as model failures; `run.sh` exits 75 for a persistent infra error and 124 for a timeout, distinct from a checker or agent failure (exit 1). Fix rounds, timeouts, and thinking level are optional `run.sh` settings, not defaults for the published 16/16 night (that set had 0 fix rounds, 0 infra failures, and 0 timeouts).
+Infrastructure and provider errors are not scored as model failures; `run.sh` exits 75 for a persistent infra error and 124 for a timeout, distinct from a checker or agent failure (exit 1). Fix rounds, timeouts, and thinking level are optional `run.sh` settings, not defaults for the published overnight set (that set had 0 fix rounds, 0 infra failures, and 0 timeouts).
