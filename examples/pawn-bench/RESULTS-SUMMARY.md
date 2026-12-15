@@ -2,7 +2,7 @@
 
 Source: my private lab notebook and raw result files for the `night-1114.sh` set. Transcripts, raw `results/` files, preview paths, and handoff notes aren't included. Times are America/Chicago (CST). The model alias `q36` is Qwen3.6 35B A3B MLX, run through LM Studio and OpenClaw, with house library `tools/pare_lib.py`, on Blender 5.3.0.
 
-## Overnight set, 14 Nov 2026, 12:13 AM to 2:54 AM
+## Overnight set, November 14, 2026, 12:13 AM to 2:54 AM
 
 | | |
 |---|---|

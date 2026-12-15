@@ -1,0 +1,14 @@
+# The same 4 of 20 cut vertices moved 0-90 mm, scored by the PRE-FIX gate (seam_share alone, as main() used it).
+
+Pre-fix kit_check.py (commit d5e3bff; seam_share, the gate its main() used).
+The same 4 of 20 cut vertices moved by 0-90 mm (synthetic fixture, body_torso / body_legs).
+    gap    seam vertices still meet  verdict
+   0 mm         40 of 40  (100%)      PASS
+   1 mm         32 of 40  ( 80%)      FAIL
+   2 mm         32 of 40  ( 80%)      FAIL
+   5 mm         32 of 40  ( 80%)      FAIL
+   9 mm         32 of 40  ( 80%)      FAIL
+  11 mm         32 of 32  (100%)      PASS
+  20 mm         32 of 32  (100%)      PASS
+  50 mm         32 of 32  (100%)      PASS
+  90 mm         32 of 32  (100%)      PASS

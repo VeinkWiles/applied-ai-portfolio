@@ -62,7 +62,7 @@ Screenshots of the private print-portal, taken on December 14, 2026, from a demo
 
 [![Time-lapse of the pen cup printing in four colors](print-portal-timelapse-pen-cup.gif)](print-portal-timelapse-pen-cup.mp4)
 
-*A real print on the Flashforge Creator 5 Pro on December 14, 2026: a twisted hexagonal pen cup in four color bands. Claude designed the cup in OpenSCAD at my direction, with my approval, and I added it to the portal's catalog and printed it from there as-is. This is the portal's own time-lapse (a frame every 2 seconds), sped up 2.5 times here. I trimmed the first 17 seconds, when the print head was still moving into place before printing began. The [38-second MP4, 4.8 MB](print-portal-timelapse-pen-cup.mp4) plays at normal time-lapse speed.*
+*Time-lapse of the four-color pen cup, recorded by the portal's helper script after the built-in recorder failed at the start of the print. A real print on the Flashforge Creator 5 Pro on December 14, 2026. The cup is a Claude design (written in OpenSCAD at my direction, with my approval), printed from the portal's catalog. The [38-second MP4, 4.8 MB](print-portal-timelapse-pen-cup.mp4) plays at normal speed.*
 
 ![The portal's camera page at the first band of a twisted hexagonal pen cup](print-portal-timelapse-first-band.png)
 
@@ -78,7 +78,7 @@ Screenshots of the private print-portal, taken on December 14, 2026, from a demo
 
 ![The job page after the print, with its time-lapse video](print-portal-timelapse-job-page.png)
 
-*The job page after the print. It reads "From the catalog" because I added the cup to the catalog first. The portal recorded its own time-lapse: 1,667 frames, one every 2 seconds, about 55 seconds of video before I trimmed it. The page's warning says the model's mesh isn't watertight; it printed fine as-is.*
+*The job page after the print. It reads "From the catalog" because the cup is a catalog item. Claude designed it in OpenSCAD at my direction, with my approval. The time-lapse video is below it. The page's warning says the model's mesh isn't watertight; it printed fine as-is.*
 
 ![A design review page with 3D view, previews, and revision history](print-portal-design-review.png)
 

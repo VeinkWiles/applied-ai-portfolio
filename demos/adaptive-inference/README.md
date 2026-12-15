@@ -8,7 +8,7 @@ A fictional sign shop finds out who owes it money, approves reminders and reads 
 
 ![Recorded walk-through of the overdue-invoice steps](overdue-invoices.gif)
 
-- `overdue-invoices.html` is the click-through version: one file that loads nothing from the internet. GitHub shows it as code; download it and open it in a browser, or serve it with GitHub Pages.
+- [`overdue-invoices.html`](overdue-invoices.html) is the click-through version: one file that loads nothing from the internet. GitHub shows it as code; download it and open it in a browser, or serve it with GitHub Pages.
 - `overdue-invoices-1-the-books.png` to `overdue-invoices-6-next-round.png` are pictures of its first six steps.
 
 ![An approval is refused because the customer has paid](overdue-invoices-4-approval-refused.png)
@@ -19,10 +19,10 @@ A fictional sign shop finds out who owes it money, approves reminders and reads 
 
 *Every reply pauses the customer, even when the suggested label is wrong.*
 
-## Please say this wherever the demo is shown
+## What this demo shows
 
 - The shop, its customers and their messages are made up. No real business has used the program yet.
 - The results come from a real run. The buttons show saved results; the page does not run the program or an AI model.
 - The program never sends anything. A person approves each message and sends it.
-- The wrongly labeled reply was picked on purpose, from our tests, because the program gets it wrong.
+- I included one reply the model misclassified, picked from our tests.
 - The test figures on the last step come from made-up companies and messages the project wrote itself.

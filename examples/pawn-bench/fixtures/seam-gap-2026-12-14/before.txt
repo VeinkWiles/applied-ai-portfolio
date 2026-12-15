@@ -1,0 +1,72 @@
+# fixtures/test_checkers.py (with the 2026-12-14 seam gap tests) run against the PRE-FIX tools/kit_check.py (commit d5e3bff).
+# Command: python3 examples/pawn-bench/fixtures/test_checkers.py    Exit status: 1
+
+Synthetic fixture generated (not Quaternius; not a bench rerun).
+  source: synthetic_source.glb (3300 bytes)
+  good: synthetic_good.glb (3300 bytes)
+  collapsed: synthetic_collapsed.glb (3304 bytes)
+  seams_ok: synthetic_seams_ok.glb (5336 bytes)
+  seams_cracked: synthetic_seams_cracked.glb (5340 bytes)
+  unskinned: synthetic_unskinned.glb (2348 bytes)
+  two_surfaces: synthetic_two_surfaces.glb (3416 bytes)
+  seams_at_limit: synthetic_seams_at_limit.glb (7912 bytes)
+  seams_below_limit: synthetic_seams_below_limit.glb (7912 bytes)
+  seams_gap_5mm: synthetic_seams_gap_5mm.glb (7912 bytes)
+  seams_gap_20mm: synthetic_seams_gap_20mm.glb (7912 bytes)
+  corrupted: synthetic_corrupted.glb (30 bytes)
+--- glb_check good export under a 20-triangle cap (exit 0) ---
+PASS  budget: 12 triangles, 1 surfaces
+PASS  bones: 1 names, same set as source: True
+PASS  skinned: unskinned meshes: none
+PASS  texture: surfaces without a base colour texture: 0; materials whose image isn't a source base colour image: none; largest texture 8 px
+PASS  materials: 1 used (max 1)
+PASS  look: vertices that keep their source texture, UV and vertex colour, per source texture: T_Fixture_BaseColor 100.0% of 24 (need 97% each)
+PASS  shape: source surface missing from the output, by view: front 0.0%, back 0.0%, right 0.0%, left 0.0%, top 0.0% (max 3%)
+ALL CHECKS PASS
+--- glb_check same export under a 4-triangle cap (exit 1) ---
+FAIL  budget: 12 triangles, 1 surfaces
+PASS  bones: 1 names, same set as source: True
+PASS  skinned: unskinned meshes: none
+PASS  texture: surfaces without a base colour texture: 0; materials whose image isn't a source base colour image: none; largest texture 8 px
+PASS  materials: 1 used (max 1)
+PASS  look: vertices that keep their source texture, UV and vertex colour, per source texture: T_Fixture_BaseColor 100.0% of 24 (need 97% each)
+PASS  shape: source surface missing from the output, by view: front 0.0%, back 0.0%, right 0.0%, left 0.0%, top 0.0% (max 3%)
+CHECKS FAILED
+--- glb_check collapsed export vs source (exit 1) ---
+PASS  budget: 12 triangles, 1 surfaces
+PASS  bones: 1 names, same set as source: True
+PASS  skinned: unskinned meshes: none
+PASS  texture: surfaces without a base colour texture: 0; materials whose image isn't a source base colour image: none; largest texture 8 px
+PASS  materials: 1 used (max 1)
+FAIL  look: vertices that keep their source texture, UV and vertex colour, per source texture:  (need 97% each)
+FAIL  shape: source surface missing from the output, by view: front 100.0%, back 100.0%, right 100.0%, left 100.0%, top 100.0% (max 3%): geometry is missing or over-decimated, worst seen from the front; check that every part is in the export
+CHECKS FAILED
+--- kit_check.seam_share on coincident regions: 8 of 8 (100%, need 85%) ---
+--- kit_check.seam_share on cracked regions: 0 of 8 (0%, need 85%) ---
+--- glb_check missing skinning (exit 1) ---
+PASS  budget: 12 triangles, 1 surfaces
+FAIL  bones: 0 names, same set as source: False
+FAIL  skinned: unskinned meshes: fixture_body
+PASS  texture: surfaces without a base colour texture: 0; materials whose image isn't a source base colour image: none; largest texture 8 px
+PASS  materials: 1 used (max 1)
+FAIL  look: vertices that keep their source texture, UV and vertex colour, per source texture:  (need 97% each)
+PASS  shape: source surface missing from the output, by view: front 0.0%, back 0.0%, right 0.0%, left 0.0%, top 0.0% (max 3%)
+CHECKS FAILED
+--- glb_check surface limit (2 surfaces, max 1) (exit 1) ---
+FAIL  budget: 24 triangles, 2 surfaces
+PASS  bones: 1 names, same set as source: True
+PASS  skinned: unskinned meshes: none
+PASS  texture: surfaces without a base colour texture: 0; materials whose image isn't a source base colour image: none; largest texture 8 px
+PASS  materials: 1 used (max 1)
+PASS  look: vertices that keep their source texture, UV and vertex colour, per source texture: T_Fixture_BaseColor 100.0% of 48 (need 97% each)
+PASS  shape: source surface missing from the output, by view: front 0.0%, back 0.0%, right 0.0%, left 0.0%, top 0.0% (max 3%)
+CHECKS FAILED
+--- glb_check corrupted input (exit 1) ---
+FAIL  input: could not read or parse a mesh file (JSONDecodeError: Expecting value: line 1 column 1 (char 0))
+CHECKS FAILED
+--- kit_check.seam_share threshold boundary at 85%: 34 of 40 (85%, need 85%) ---
+--- kit_check.seam_share threshold boundary below 85%: 32 of 40 (80%, need 85%) ---
+--- seam gap regression: 4 of 20 cut vertices moved (body_torso / body_legs) ---
+   5 mm gap: seam_share 32 of 40; verdict FAIL: 32 of 40 seam vertices still meet (80%, need 85%) [pre-fix check: seam_share only]
+  20 mm gap: seam_share 32 of 32; verdict PASS: 32 of 32 seam vertices still meet (100%, need 85%) [pre-fix check: seam_share only]
+FAIL: seam gap regression: a 20 mm gap passed the seam check (32 of 32 seam vertices still meet (100%, need 85%) [pre-fix check: seam_share only])

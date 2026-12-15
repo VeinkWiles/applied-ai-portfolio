@@ -16,11 +16,29 @@ TOOLS = HERE.parent / "tools"
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(HERE))
 
-from generate_fixture import generate  # noqa: E402
+from generate_fixture import SEAM_BONES, _seam_strips, _write_glb, generate  # noqa: E402
 import glb_check as gc  # noqa: E402
 import kit_check as kc  # noqa: E402
 
 SEAM_REGIONS = {"body_torso", "body_legs"}
+
+
+def seam_gate(path: Path) -> tuple[bool, float, str]:
+    """The seam verdict kit_check.py gives a kit, as (passes, score, text).
+
+    Uses kit_check.seam_check when it exists. A kit_check.py from before 2026-12-14 has no seam_check; for
+    that one this applies the gate its main() used (seam_share alone), so the same test can be run against
+    the old checker to show the bug.
+    """
+    g, bins = gc.load(str(path))
+    if hasattr(kc, "seam_check"):
+        ok, detail, numbers = kc.seam_check(g, bins, SEAM_REGIONS)
+        matched, expected = numbers["accounted"]
+        return ok, (matched / expected if expected else 0.0), detail
+    exact, total = kc.seam_share(g, bins, SEAM_REGIONS)
+    share = exact / total if total else 0.0
+    ok = total > 0 and share >= kc.SEAM_MIN
+    return ok, share, f"{exact} of {total} seam vertices still meet ({share:.0%}, need {kc.SEAM_MIN:.0%}) [pre-fix check: seam_share only]"
 
 
 def run_glb_check(out_glb: Path, src_glb: Path, *extra: str) -> subprocess.CompletedProcess:
@@ -94,6 +112,62 @@ def main() -> int:
 
     seam_case("threshold boundary at 85%", paths["seams_at_limit"], True)
     seam_case("threshold boundary below 85%", paths["seams_below_limit"], False)
+
+    # Seam gap regression (2026-12-14). seam_share only counts open-edge vertices within SEAM_NEAR (1 cm) of
+    # the neighboring region, so a vertex moved further than that leaves the total and the score went UP.
+    # The same 4 of 20 cut vertices moved 5 mm and then 20 mm: both are gaps, and both must fail.
+    print("--- seam gap regression: 4 of 20 cut vertices moved (body_torso / body_legs) ---")
+    gap_scores = {}
+    for label, key in (("5 mm", "seams_gap_5mm"), ("20 mm", "seams_gap_20mm")):
+        g, bins = gc.load(str(paths[key]))
+        exact, total = kc.seam_share(g, bins, SEAM_REGIONS)
+        ok, score, detail = seam_gate(paths[key])
+        gap_scores[label] = score
+        print(f"  {label:>5s} gap: seam_share {exact} of {total}; verdict {'PASS' if ok else 'FAIL'}: {detail}")
+        if ok:
+            raise SystemExit(f"FAIL: seam gap regression: a {label} gap passed the seam check ({detail})")
+    if gap_scores["20 mm"] > gap_scores["5 mm"]:
+        raise SystemExit(f"FAIL: seam gap regression: the 20 mm gap scored better than the 5 mm gap "
+                         f"({gap_scores['20 mm']:.0%} > {gap_scores['5 mm']:.0%})")
+
+    # The same 4 vertices moved by 0 to 90 mm: the score may never rise as the gap grows, and every gap must
+    # fail. Each strip is 100 mm tall, so the sweep stops short of 100 mm, where the moved vertices would land
+    # on the strip's other row and merge with it (the fixture folding, not a gap).
+    sweep_dir = Path(tempfile.mkdtemp(prefix="pawn-seam-sweep-"))
+    previous = None
+    print("--- seam gap sweep: 4 of 20 cut vertices moved by 0-90 mm ---")
+    for mm in (0, 1, 2, 5, 9, 11, 20, 50, 90):
+        path = sweep_dir / f"seam_gap_{mm}mm.glb"
+        _write_glb(path, _seam_strips(20, n_shifted=4, shift=mm / 1000.0), bones=SEAM_BONES)
+        ok, score, detail = seam_gate(path)
+        print(f"  {mm:>3d} mm: {'PASS' if ok else 'FAIL'}: {detail}")
+        if mm == 0 and not ok:
+            raise SystemExit(f"FAIL: seam gap sweep: a closed seam failed ({detail})")
+        if mm > 0 and ok:
+            raise SystemExit(f"FAIL: seam gap sweep: a {mm} mm gap passed the seam check ({detail})")
+        if previous is not None and score > previous[1]:
+            raise SystemExit(f"FAIL: seam gap sweep: the score rose from {previous[1]:.0%} at {previous[0]} mm "
+                             f"to {score:.0%} at {mm} mm")
+        previous = (mm, score)
+
+    # The other seam fixtures through the same verdict.
+    for label, key, should_pass in (("coincident boxes", "seams_ok", True), ("cracked boxes", "seams_cracked", False),
+                                    ("strips at 85%", "seams_at_limit", True), ("strips below 85%", "seams_below_limit", False)):
+        ok, score, detail = seam_gate(paths[key])
+        print(f"--- seam verdict {label}: {'PASS' if ok else 'FAIL'}: {detail} ---")
+        if ok != should_pass:
+            raise SystemExit(f"FAIL: seam verdict {label}: expected {'pass' if should_pass else 'fail'}, got {detail}")
+
+    # kit_check classifies seam vertices with its own copy of pare_lib's bone-to-region table (pare_lib needs
+    # Blender, so it cannot be imported here). The two copies must agree.
+    if hasattr(kc, "BONE_REGIONS"):
+        import ast
+        tree = ast.parse((TOOLS / "pare_lib.py").read_text())
+        pare_regions = next(ast.literal_eval(n.value) for n in tree.body
+                            if isinstance(n, ast.Assign) and any(getattr(t, "id", None) == "REGIONS" for t in n.targets))
+        if pare_regions != kc.BONE_REGIONS:
+            raise SystemExit(f"FAIL: kit_check.BONE_REGIONS {kc.BONE_REGIONS} differs from pare_lib.REGIONS {pare_regions}")
+        print("--- kit_check.BONE_REGIONS matches pare_lib.REGIONS ---")
 
     scratch = Path(tempfile.mkdtemp(prefix="pawn-fixture-"))
     # Invalid manifest: kit_check should fail in the names/manifest step without source art.

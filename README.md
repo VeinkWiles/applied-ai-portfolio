@@ -4,7 +4,9 @@
 
 Green Bay, WI · [GitHub](https://github.com/VeinkWiles) · [Email](mailto:kevinlewis.dev@outlook.com) · [LinkedIn](https://www.linkedin.com/in/kevin-lewis-31287865)
 
-I asked a local AI model to prepare 3D character meshes for a game I'm developing. One of its early runs passed every automated check I'd written. When I inspected the mesh myself, the body had cracked apart along the seams between its parts. I wrote a check for that, and the project I built around it is the first one below.
+I'm building a game, and I wanted to see how much detail a local AI model could strip out of a 3D character without ruining it. One version passed every automated check I had. When I looked at it, I could see gaps where the body parts were supposed to meet.
+
+The checks covered the size and shape of the model, not whether the pieces still lined up. I had my coding agent add a seam check with a minimum, and I counted the original run as a miss.
 
 I'm a former Army infantry sergeant and recon team leader, a former retail store manager, and I now work in manufacturing in Green Bay. Most of my working life has been about figuring out how to get a job done, what can go wrong, and how to catch mistakes before they get expensive. That carries over into how I work with AI, which I've been doing since January 2026.
 
@@ -12,9 +14,9 @@ I'm looking for work in AI evaluation and QA, AI workflow automation and agent o
 
 ## Featured projects
 
-1. **[pawn-bench](case-studies/pawn-bench.md)**: a harness that grades AI coding and art agents on frozen tasks, built after a "passing" mesh turned out to be cracked. The checkers and a test fixture are public.
-2. **[print-portal](case-studies/print-portal.md)**: a web service that turns an idea, photo, or 3D file into a print on my home 3D printer, with a person approving every step that moves the machine. Private; described without code.
-3. **[adaptive-inference](case-studies/adaptive-inference.md)**: a local-model system for small-business paperwork. Plain code computes overdue balances, templates draft the reminders, and a person approves. Tested on synthetic companies only; private.
+1. **[pawn-bench](case-studies/pawn-bench.md)**: I use pawn-bench to test coding and 3D art agents on repeatable tasks. You can run the mesh checks locally with Python.
+2. **[print-portal](case-studies/print-portal.md)**: a web service that turns an idea, photo, or 3D file into a print on my home 3D printer. I review the design and confirm the build plate is clear before starting a print. Private; described without code.
+3. **[adaptive-inference](case-studies/adaptive-inference.md)**: a local-model system for small-business paperwork. Plain code computes overdue balances, templates draft the reminders, and a person approves. Tested on synthetic companies only; private. [Recorded walkthrough of the demo](https://github.com/VeinkWiles/applied-ai-portfolio/tree/main/demos/adaptive-inference).
 
 ## How I work with AI
 
@@ -22,7 +24,7 @@ I use AI agents throughout development. They write much of the code and help wit
 
 ## Other projects
 
-- **[Nextimus](case-studies/nextimus.md)**: a playable LAN prototype of an online Good-versus-Evil game, and a spiritual successor to Xenimus. The example of my decision-making is [the camera spec](examples/camera-spec.md) I wrote by the numbers.
+- **[Nextimus](case-studies/nextimus.md)**: a playable LAN prototype of an online Good-versus-Evil game, and a spiritual successor to Xenimus. I specified how much ground a player should see from each [camera angle](examples/camera-spec.md).
 - **[D20 Forge](case-studies/d20-forge.md)**: an early mobile d20 game prototype, with a few screenshots.
 - **[paper-trading-runner](case-studies/paper-trading-runner.md)**: a paper-only trading runner that refuses live keys.
 

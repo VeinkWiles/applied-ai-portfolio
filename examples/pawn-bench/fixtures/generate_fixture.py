@@ -57,8 +57,12 @@ def _box(xmin, ymin, zmin, xmax, ymax, zmax, skip=()):
     return pos, uv, col, jnt, wgt, idx
 
 
-def _write_glb(path: Path, meshes: list[dict], bone_name: str = "root") -> None:
-    """meshes: list of {name, pos, uv, col, jnt, wgt, idx}."""
+def _write_glb(path: Path, meshes: list[dict], bone_name: str = "root", bones: tuple[str, ...] | None = None) -> None:
+    """meshes: list of {name, pos, uv, col, jnt, wgt, idx}.
+
+    One joint named bone_name by default. Pass bones to write several joints; the jnt indices in the
+    meshes then point into that tuple, in order.
+    """
     blob = bytearray()
     views = []
     accessors = []
@@ -113,7 +117,8 @@ def _write_glb(path: Path, meshes: list[dict], bone_name: str = "root") -> None:
         0, 0, 1, 0,
         0, 0, 0, 1,
     )
-    i_ibm = add(_pack("f", [(v,) for v in ibm]), None, 5126, "MAT4", 1)
+    n_joints = len(bones) if bones else 1
+    i_ibm = add(_pack("f", [(v,) for v in ibm * n_joints]), None, 5126, "MAT4", n_joints)
     png = _png_rgb(8, 8, (40, 120, 200))
     if len(blob) % 4:
         blob.extend(b"\x00" * (4 - len(blob) % 4))
@@ -123,8 +128,9 @@ def _write_glb(path: Path, meshes: list[dict], bone_name: str = "root") -> None:
     views.append({"buffer": 0, "byteOffset": img_off, "byteLength": len(png)})
 
     skinned = any(not m.get("unskinned") for m in meshes)
-    joint_index = len(mesh_nodes)
-    nodes = mesh_nodes + ([{"name": bone_name}] if skinned else [])
+    bone_names = tuple(bones) if bones else (bone_name,)
+    joint_indices = list(range(len(mesh_nodes), len(mesh_nodes) + len(bone_names)))
+    nodes = mesh_nodes + ([{"name": b} for b in bone_names] if skinned else [])
     g = {
         "asset": {"version": "2.0", "generator": "applied-ai-portfolio synthetic fixture (not Quaternius)"},
         "buffers": [{"byteLength": len(blob)}],
@@ -147,7 +153,7 @@ def _write_glb(path: Path, meshes: list[dict], bone_name: str = "root") -> None:
         "scene": 0,
     }
     if skinned:
-        g["skins"] = [{"name": "armature", "joints": [joint_index], "inverseBindMatrices": i_ibm}]
+        g["skins"] = [{"name": "armature", "joints": joint_indices, "inverseBindMatrices": i_ibm}]
     js = json.dumps(g, separators=(",", ":")).encode()
     js += b" " * ((4 - len(js) % 4) % 4)
     bin_chunk = bytes(blob)
@@ -162,30 +168,49 @@ def _write_glb(path: Path, meshes: list[dict], bone_name: str = "root") -> None:
     )
 
 
+# Two joints for the seam fixtures: one torso bone and one legs bone, named so kit_check maps them to
+# those regions. Vertices on a cut carry weight from both, as they do in a real split body.
+SEAM_BONES = ("spine_01", "thigh_l")
+
+
+def _seam_weights(part, own: int, other: int, seam_y: float, tol: float = 1e-6):
+    """Give a mesh part its own joint, and a 50/50 split with the other joint on the vertices at seam_y."""
+    pos, uv, col, _, _, idx = part
+    jnt, wgt = [], []
+    for p in pos:
+        if abs(p[1] - seam_y) <= tol:
+            jnt.append((own, other, 0, 0)); wgt.append((0.5, 0.5, 0.0, 0.0))
+        else:
+            jnt.append((own, 0, 0, 0)); wgt.append((1.0, 0.0, 0.0, 0.0))
+    return pos, uv, col, jnt, wgt, idx
+
+
 def _seam_strips(n: int, n_shifted: int, shift: float = 0.005):
     """Two open edge strips that meet at y=0.5, with n vertices along the cut.
 
-    The first n_shifted lower-strip vertices are moved down by `shift` metres
-    (inside SEAM_NEAR, so they still count as seam vertices, but they are not
-    coincident). 17/20 = 85% sits on the published SEAM_MIN; 16/20 is below it.
+    The first n_shifted lower-strip vertices are moved down by `shift` metres. With the 5 mm default they
+    stay inside SEAM_NEAR: 17/20 = 85% sits on SEAM_MIN and 16/20 is below it. With a shift past SEAM_NEAR
+    (the 20 mm gap fixture) the old seam_share drops them from its total; see test_checkers.py.
+    Vertices on the cut row are weighted 50/50 between the torso and legs bones (SEAM_BONES); write the
+    result with _write_glb(..., bones=SEAM_BONES).
     """
-    def strip(name, y_inner, seam_y, n_shifted=0):
+    def strip(name, y_inner, seam_y, n_shifted=0, own=0, other=1):
         pos, uv, col, jnt, wgt, idx = [], [], [], [], [], []
         for i in range(n):
             x = -0.3 + 0.6 * (i / (n - 1))
             y_s = seam_y - (shift if i < n_shifted else 0.0)
-            for y, u in ((y_s, 0.0), (y_inner, 1.0)):
+            for y, u, on_cut in ((y_s, 0.0, True), (y_inner, 1.0, False)):
                 pos.append((x, y, 0.0))
                 uv.append((i / (n - 1), u))
                 col.append((1.0, 1.0, 1.0))
-                jnt.append((0, 0, 0, 0))
-                wgt.append((1.0, 0.0, 0.0, 0.0))
+                jnt.append((own, other, 0, 0) if on_cut else (own, 0, 0, 0))
+                wgt.append((0.5, 0.5, 0.0, 0.0) if on_cut else (1.0, 0.0, 0.0, 0.0))
         for i in range(n - 1):
             a = 2 * i
             idx.extend((a, a + 1, a + 2, a + 1, a + 3, a + 2))
         return {"name": name, "pos": pos, "uv": uv, "col": col, "jnt": jnt, "wgt": wgt, "idx": idx}
 
-    return [strip("body_torso", 0.6, 0.5, 0), strip("body_legs", 0.4, 0.5, n_shifted)]
+    return [strip("body_torso", 0.6, 0.5, 0, own=0, other=1), strip("body_legs", 0.4, 0.5, n_shifted, own=1, other=0)]
 
 
 
@@ -213,20 +238,20 @@ def generate(out_dir: Path | None = None) -> dict[str, Path]:
 
     # Two body regions that meet on y=0.5. Each leaves that face open so the
     # shared perimeter is an open edge, which is what seam_share measures.
-    torso = _box(-0.3, 0.5, -0.15, 0.3, 1.0, 0.15, skip=("-y",))
-    legs = _box(-0.3, 0.0, -0.15, 0.3, 0.5, 0.15, skip=("+y",))
+    torso = _seam_weights(_box(-0.3, 0.5, -0.15, 0.3, 1.0, 0.15, skip=("-y",)), 0, 1, 0.5)
+    legs = _seam_weights(_box(-0.3, 0.0, -0.15, 0.3, 0.5, 0.15, skip=("+y",)), 1, 0, 0.5)
     paths["seams_ok"] = out_dir / "synthetic_seams_ok.glb"
     _write_glb(paths["seams_ok"], [
         {"name": "body_torso", "pos": torso[0], "uv": torso[1], "col": torso[2], "jnt": torso[3], "wgt": torso[4], "idx": torso[5]},
         {"name": "body_legs", "pos": legs[0], "uv": legs[1], "col": legs[2], "jnt": legs[3], "wgt": legs[4], "idx": legs[5]},
-    ])
+    ], bones=SEAM_BONES)
     # Shift the legs 5 mm down so the shared edge no longer coincides.
-    shifted = _box(-0.3, -0.005, -0.15, 0.3, 0.495, 0.15, skip=("+y",))
+    shifted = _seam_weights(_box(-0.3, -0.005, -0.15, 0.3, 0.495, 0.15, skip=("+y",)), 1, 0, 0.495)
     paths["seams_cracked"] = out_dir / "synthetic_seams_cracked.glb"
     _write_glb(paths["seams_cracked"], [
         {"name": "body_torso", "pos": torso[0], "uv": torso[1], "col": torso[2], "jnt": torso[3], "wgt": torso[4], "idx": torso[5]},
         {"name": "body_legs", "pos": shifted[0], "uv": shifted[1], "col": shifted[2], "jnt": shifted[3], "wgt": shifted[4], "idx": shifted[5]},
-    ])
+    ], bones=SEAM_BONES)
 
     # Same good box, but the mesh is not skinned.
     unskinned = dict(source)
@@ -242,9 +267,15 @@ def generate(out_dir: Path | None = None) -> dict[str, Path]:
 
     # 20 coincident seam pairs; shift some lower verts by 5 mm (inside SEAM_NEAR, not exact).
     paths["seams_at_limit"] = out_dir / "synthetic_seams_at_limit.glb"
-    _write_glb(paths["seams_at_limit"], _seam_strips(20, n_shifted=3))
+    _write_glb(paths["seams_at_limit"], _seam_strips(20, n_shifted=3), bones=SEAM_BONES)
     paths["seams_below_limit"] = out_dir / "synthetic_seams_below_limit.glb"
-    _write_glb(paths["seams_below_limit"], _seam_strips(20, n_shifted=4))
+    _write_glb(paths["seams_below_limit"], _seam_strips(20, n_shifted=4), bones=SEAM_BONES)
+    # The seam gap pair (found 2026-12-14): the same 4 of 20 vertices moved 5 mm (inside SEAM_NEAR) and
+    # 20 mm (outside it). The bigger gap must never score better than the smaller one.
+    paths["seams_gap_5mm"] = out_dir / "synthetic_seams_gap_5mm.glb"
+    _write_glb(paths["seams_gap_5mm"], _seam_strips(20, n_shifted=4, shift=0.005), bones=SEAM_BONES)
+    paths["seams_gap_20mm"] = out_dir / "synthetic_seams_gap_20mm.glb"
+    _write_glb(paths["seams_gap_20mm"], _seam_strips(20, n_shifted=4, shift=0.020), bones=SEAM_BONES)
 
     paths["corrupted"] = out_dir / "synthetic_corrupted.glb"
     paths["corrupted"].write_bytes(b"this is not a glTF or glB file")

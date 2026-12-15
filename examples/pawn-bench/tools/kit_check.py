@@ -14,7 +14,9 @@ Checks:
   texture   no texture over --max-texture px.
   body      the body meshes together against the source body: texture, UVs, vertex colour, skin weights
             and shape (the same tests as glb_check.py).
-  seams     the body regions still meet edge to edge (no cracks): the open-edge vertices along each cut coincide.
+  seams     the body regions still meet edge to edge (no cracks). The cut is found from skin weights: an open-edge
+            vertex whose weight is at least half on another region's bones is on a cut, and must coincide with
+            an open-edge vertex of another region. Also printed: the older within-1-cm match percentage.
   <piece>   each gear piece against its own source file, same tests (shape at whole-character scale).
   loadouts  every loadout (none or one piece per slot; a worn piece hides the regions it covers) is within
             --max-tris and --max-surfaces. Prints bare, each full set, the mix and the heaviest.
@@ -70,14 +72,99 @@ PART_KEYS = ["skinned", "texture", "materials", "look", "shape", "weights"]
 PIECE_WEIGHT_MIN = 0.97
 
 
-SEAM_NEAR = 0.01   # metres: open-edge vertices of two regions this close belong to the same seam
-SEAM_MIN = 0.85    # share of seam vertices that must sit exactly on the neighbouring region (reference build: 0.94)
+SEAM_NEAR = 0.01   # metres: seam_share pairs open-edge vertices of two regions this close
+SEAM_MIN = 0.85    # share of seam vertices that must sit exactly on the neighbouring region
+# A cut vertex is found by its skin weights, not by where it sits: split_regions cuts where a face's weights
+# tip from one region to another, so a vertex on the cut carries weight from both. Weights do not change when a
+# vertex moves, so a vertex cannot leave the count by moving further away. At 0.5, clean reference kits score
+# 96-97% and honest model runs 92-99%; the one known cracked kit (T13, 11 Nov) scores 47%. Lower thresholds
+# take in natural openings of the female body near the cuts (her clean reference falls to 89% at 0.3).
+SEAM_WEIGHT = 0.5
+# Bone-name prefix -> body region. Same table as REGIONS in pare_lib.py (which needs Blender, so it cannot be
+# imported here); test_checkers.py checks that the two copies agree. Bones not listed belong to "arms".
+BONE_REGIONS = {"head": ("Head", "neck_"), "torso": ("root", "pelvis", "spine_", "clavicle_"),
+                "legs": ("thigh_",), "feet": ("calf_", "foot_", "ball_")}
+
+
+def bone_region(bone):
+    for region, prefixes in BONE_REGIONS.items():
+        if bone.startswith(prefixes):
+            return region
+    return "arms"
+
+
+def _open_edges(g, bins, node, region=None):
+    """Open-edge vertices of one mesh node, keyed by position rounded to 0.1 mm. With a region, also the share of
+    each of those vertices' skin weight that sits on bones of other regions: {position: share}."""
+    edges, share = {}, {}
+    joints = [g["nodes"][j].get("name", "") for j in g["skins"][node["skin"]]["joints"]] if "skin" in node else []
+    for prim in g["meshes"][node["mesh"]].get("primitives", []):
+        at = prim["attributes"]
+        pos = gc.read(g, bins, at["POSITION"])
+        idx = [i[0] for i in gc.read(g, bins, prim["indices"])]
+        key = [(round(p[0], 4), round(p[1], 4), round(p[2], 4)) for p in pos]
+        for k in range(0, len(idx) - 2, 3):
+            t = (key[idx[k]], key[idx[k + 1]], key[idx[k + 2]])
+            for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+                if a != b:
+                    e = (min(a, b), max(a, b))
+                    edges[e] = edges.get(e, 0) + 1
+        if region and joints and "JOINTS_0" in at and "WEIGHTS_0" in at:
+            for v, (js, ws) in enumerate(zip(gc.read(g, bins, at["JOINTS_0"]), gc.read(g, bins, at["WEIGHTS_0"]))):
+                total = sum(ws) or 1.0
+                other = sum(w for j, w in zip(js, ws) if w > 0 and bone_region(joints[int(j)]) != region) / total
+                share[key[v]] = max(share.get(key[v], 0.0), other)
+    verts = {v for e, c in edges.items() if c == 1 for v in e}
+    return verts, {v: share.get(v, 0.0) for v in verts}
+
+
+def seam_accounted(g, bins, region_meshes):
+    """(cut vertices that coincide with another region, cut vertices). A cut vertex is an open-edge vertex of a body
+    region (mesh body_<region>) with at least SEAM_WEIGHT of its skin weight on another region's bones. Which
+    vertices count is fixed by the weights, so moving a vertex further away can never shrink the total."""
+    border, cut = {}, {}
+    for node in g.get("nodes", []):
+        name = node.get("name", "")
+        if "mesh" not in node or name not in region_meshes:
+            continue
+        region = name[5:] if name.startswith("body_") else None
+        border[name], share = _open_edges(g, bins, node, region)
+        cut[name] = {v for v, w in share.items() if w >= SEAM_WEIGHT}
+    matched = expected = 0
+    for n, vs in cut.items():
+        others = set().union(*[border[m] for m in border if m != n])
+        expected += len(vs)
+        matched += len(vs & others)
+    return matched, expected
+
+
+def seam_check(g, bins, region_meshes):
+    """The seams verdict: (ok, one-line detail, {"accounted": (matched, expected), "match": (exact, near)}).
+    Both numbers must reach SEAM_MIN. The accounted share is the one a gap cannot escape; the match share is the
+    older within-SEAM_NEAR measure, kept so results stay comparable with earlier runs."""
+    matched, expected = seam_accounted(g, bins, region_meshes)
+    exact, near = seam_share(g, bins, region_meshes)
+    acc_ok = expected > 0 and matched / expected >= SEAM_MIN
+    match_ok = near > 0 and exact / near >= SEAM_MIN
+    detail = (f"{matched} of {expected} cut vertices accounted for ({matched / max(1, expected):.0%}, need {SEAM_MIN:.0%}); "
+              f"match within {SEAM_NEAR * 100:.0f} cm {exact} of {near} ({exact / max(1, near):.0%})")
+    if expected == 0:
+        detail += (": no cut vertices found by skin weight. The body regions are not the output of split_regions, "
+                   "or the body was re-skinned")
+    elif not (acc_ok and match_ok):
+        detail += (": the regions have cracks between them. A region was decimated after split_regions; decimate the "
+                   "whole body mesh before the split and don't decimate body_* meshes afterwards")
+    return acc_ok and match_ok, detail, {"accounted": (matched, expected), "match": (exact, near)}
 
 
 def seam_share(g, bins, region_meshes):
     """(seam vertices that coincide with the neighbouring region, seam vertices). A seam vertex is an open-edge
     vertex of one body region within SEAM_NEAR of an open-edge vertex of another region. split_regions leaves
-    them coincident; decimating a region afterwards moves them and opens cracks."""
+    them coincident; decimating a region afterwards moves them and opens cracks.
+
+    Known limit (found 2026-12-14): a vertex moved further than SEAM_NEAR is no longer a seam vertex, so it
+    leaves the total and a wider gap scores better than a narrow one. Use seam_check for the verdict; this share
+    is kept beside it as the older "match" number."""
     border = {}
     for node in g.get("nodes", []):
         if "mesh" not in node or node.get("name") not in region_meshes:
@@ -245,9 +332,8 @@ def main(argv=None):
     line(not big, "texture", f"largest texture {rb['largest_texture'][0] if rb['largest_texture'] else '?'} px (max {max_tex})"
          + ("" if not big else f"; over the limit: {', '.join(big)}: call pl.shrink_textures on the .glb"))
     line(all(rb[k] for k in PART_KEYS), "body", part_detail(rb))
-    ex, tot = seam_share(g, bins, set(body.values()))
-    line(tot > 0 and ex / tot >= SEAM_MIN, "seams", f"{ex} of {tot} seam vertices between body regions still meet ({ex / max(1, tot):.0%}, need {SEAM_MIN:.0%})"
-         + ("" if tot > 0 and ex / tot >= SEAM_MIN else ": the regions have cracks between them. A region was decimated after split_regions; decimate the whole body mesh before the split and don't decimate body_* meshes afterwards"))
+    seam_ok, seam_detail, _ = seam_check(g, bins, set(body.values()))
+    line(seam_ok, "seams", seam_detail)
     for n, (_, _, _, src) in PIECES.items():
         r = gc.check(glb, os.path.join(root, src), 10 ** 9, 999, max_texture=max_tex, only=pieces[n]["meshes"], shape_extent=CHAR_EXTENT)
         r["weights"] = r["weight_overlap"] >= PIECE_WEIGHT_MIN

@@ -4,9 +4,12 @@ I wanted to send an idea, a photo, or an existing 3D file from my phone to the 3
 
 *Private prototype. The code is in a private repository, and none of it, or its configuration, is in this repo. The screenshots below are from a demo copy of my real jobs and catalog. Numbers come from the project's README and handoff notes and were not re-run for this portfolio.*
 
-[![Time-lapse of the pen cup printing in four colors](../demos/print-portal-timelapse-pen-cup.gif)](../demos/print-portal-timelapse-pen-cup.mp4)
-
-*A real print on the Flashforge Creator 5 Pro on December 14, 2026: a twisted hexagonal pen cup in four color bands. Claude designed the cup in OpenSCAD at my direction, with my approval, and I added it to the portal's catalog and printed it from there as-is. This is the portal's own time-lapse (a frame every 2 seconds), sped up 2.5 times here. I trimmed the first 17 seconds, when the print head was still moving into place before printing began. The [38-second MP4, 4.8 MB](../demos/print-portal-timelapse-pen-cup.mp4) plays at normal time-lapse speed.*
+<table>
+<tr>
+<td width="50%" valign="top"><a href="../demos/print-portal-timelapse-pen-cup.mp4"><img src="../demos/print-portal-timelapse-pen-cup.gif" alt="Time-lapse of the pen cup printing in four colors"></a><br><em>Time-lapse of the four-color pen cup, recorded by the portal's helper script after the built-in recorder failed at the start of the print. A real print on the Flashforge Creator 5 Pro on December 14, 2026. The cup is a Claude design (written in OpenSCAD at my direction, with my approval), printed from the portal's catalog. The <a href="../demos/print-portal-timelapse-pen-cup.mp4">38-second MP4 (4.8 MB)</a> plays at normal speed.</em></td>
+<td width="50%" valign="top"><img src="../demos/print-portal-needs-review-approve.png" alt="A design waiting for review, with the Approve this design button"><br><em>The KL keychain is the local model turning a one-line request into CAD. It's waiting for my review, with a button to send it back, reject it, or approve it, and nothing is sliced until I approve.</em></td>
+</tr>
+</table>
 
 ## How a request becomes a print
 
@@ -31,9 +34,7 @@ This is the part I care most about, and it lives in code, not in a prompt.
 - Starting a print needs the plate-is-clear box ticked, the printer reporting a startable state, and the door closed. One print at a time, and a queued job never starts itself.
 - Passwords are hashed, forms carry a CSRF token, and no ports are opened to the internet.
 
-![A design waiting for review, with the Approve this design button](../demos/print-portal-needs-review-approve.png)
-
-*A design waiting for my review: a keychain tag the local model wrote from a one-line request with my initials. I can send it back with feedback, reject it, or approve it. Nothing is sliced until I approve.*
+The keychain screenshot at the top shows the review step: the local model wrote the tag from a one-line request with my initials, and I can send it back with feedback, reject it, or approve it.
 
 ![The Print it card, saying a person approves the preview and confirms the plate is clear before anything prints](../demos/print-portal-approval-note.png)
 
@@ -68,16 +69,21 @@ The prime tower was my call. I asked why a toolchanger needs one at all, so the 
 - **A color model that printed as one color.** A color 3MF from Thingiverse became a one-color job. I had to approve it just to find out it had no colors. That led to reading part colors out of such files and showing colors before approval. Color painted onto triangles in the slicer is still not read.
 - **An outage and a frozen watcher.** On December 10 to 11, a restart while a camera stream was open left an orphaned process, and the printer looked offline. The fix was a bounded shutdown and a wrapper that exits if its parent disappears. On December 11 a phone-notification timeout silenced the printer watcher and left a finished job stuck at "printing". The fix was time limits on printer status calls and closing a job whose finish the portal missed.
 - **A time-lapse that recorded nothing.** On December 14 I found that prints started from the portal recorded no time-lapse, because the recorder stopped on its first status check. I recorded that day's print with a helper script instead. The recorder is fixed, and the flow test now checks that it is still running after a print starts.
-- **Brims, supports, and one slot.** The slicer's automatic brim welded a multi-part print into one sheet, so the portal now picks a narrow brim unless a part is tall and thin. Supports are a per-job switch. One of the four slots wouldn't feed until December 13; all four work now.
+- **Brims and supports.** The slicer's automatic brim welded a multi-part print into one sheet, so the portal now picks a narrow brim unless a part is tall and thin. Supports are a per-job switch.
 
 ## Who did what
 
 Claude wrote the code, in Claude Code sessions on the Mac that start from a handoff file. The working agreements in that file are mine: be direct, never guess a config key or a measurement, nothing destructive without asking, and never start a real print without a person confirming. Keeping approval in the web UI and out of the agent API is my rule. The repo is about 5,000 lines of Python plus about 1,600 lines of tests.
 
-Also built: a camera page, phone notifications for finished, failed, and paused prints, a catalog that packs multi-part kits across plates, a can-sell filter for the licenses of items taken from Thingiverse, and a time-lapse of each print. Not built: a phone notification when a design draft is ready for review.
+Also built: a camera page, phone notifications for finished, failed, and paused prints, a catalog that packs multi-part kits across plates, a can-sell filter for the licenses of items taken from Thingiverse, and a time-lapse of each print.
 
 ![The job page after a print, with its time-lapse video](../demos/print-portal-timelapse-job-page.png)
 
-*The job page after the pen cup finished. It reads "From the catalog" because I added the cup to the catalog first. Claude designed it in OpenSCAD at my direction, with my approval. The portal's own time-lapse is below it (1,667 frames, one every 2 seconds). The page warns that the model's mesh isn't watertight; it printed as-is.*
+*The job page after the pen cup finished. It reads "From the catalog" because the cup is a catalog item. Claude designed it in OpenSCAD at my direction, with my approval. The time-lapse video is below it. The page warns that the model's mesh isn't watertight; it printed as-is.*
+
+## Project notes
+
+- One of the printer's four material slots wouldn't feed until December 13. All four work now.
+- Not built yet: a phone notification when a design draft is ready for review.
 
 *Limitations: one printer, one machine, two user accounts. The printer library I use says support for this model isn't hardware-verified by its maintainers. The project notes record that it works here.*

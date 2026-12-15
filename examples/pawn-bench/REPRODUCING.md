@@ -4,7 +4,7 @@ This is a list of what the public copy can and can't do. It isn't a one-command 
 
 ## What this folder is
 
-A sanitized subset of the local harness: task prompts T1–T16, `run.sh`, `night-1114.sh`, agent and skill prompts, the checkers (`glb_check.py`, `kit_check.py`, `kit_loadout.py`, `pare_lib.py`), `gltf_stats.py`, `direct_agent.py`, and the four T4 log fixtures. A cleaned write-up of the 14 Nov 2026 overnight set is in [RESULTS-SUMMARY.md](RESULTS-SUMMARY.md). The scripts that ran that night are in [historical-2026-11-14/](historical-2026-11-14/); the current scripts are the fixed versions.
+A sanitized subset of the local harness: task prompts T1–T16, `run.sh`, `night-1114.sh`, agent and skill prompts, the checkers (`glb_check.py`, `kit_check.py`, `kit_loadout.py`, `pare_lib.py`), `gltf_stats.py`, `direct_agent.py`, and the four T4 log fixtures. A cleaned write-up of the November 14, 2026 overnight set is in [RESULTS-SUMMARY.md](RESULTS-SUMMARY.md). The scripts that ran that night are in [historical-2026-11-14/](historical-2026-11-14/); the current scripts are the fixed versions.
 
 It does **not** include transcripts, raw `results/` files, `pawn-logs/`, handoff notes, Quaternius packs, or a Nextimus checkout.
 
@@ -29,7 +29,7 @@ A public GitHub Actions workflow, if present, runs only those syntax checks, the
 
 Copy [../../.env.example](../../.env.example) and set the paths. **These scripts do not automatically load a `.env` file.** Export the variables in your shell, or run `set -a; . .env; set +a`. There are no API keys in this harness (`AGENT=direct` can read `LMS_API_KEY` or a local OpenClaw config at run time; nothing like that is stored in this repo).
 
-Typical command, once those locals exist: `./run.sh T11 q36` from this folder. `night-1114.sh` is a wrapper for the 14 Nov 2026 overnight set only.
+Typical command, once those locals exist: `./run.sh T11 q36` from this folder. `night-1114.sh` is a wrapper for the November 14, 2026 overnight set only.
 
 If a support file a given option needs is missing, `run.sh` now exits immediately with a message that names the file (the T4 log fixtures, `tools/direct_agent.py` for `AGENT=direct`, and `tools/gltf_stats.py` for T8–T12 reporting). Those files are included in this copy.
 
